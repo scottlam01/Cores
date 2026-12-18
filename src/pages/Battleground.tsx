@@ -586,31 +586,31 @@ useEffect(() => {
       <div className="absolute top-4 left-4">
         <div className="w-[300px] h-[130px] bg-[#2b2730] border-[3px] border-[#00f0ff] rounded-[16px] shadow-[0_0_12px_rgba(0,240,255,0.5)] bg-opacity-75 p-3 text-white mb-20">
           <div className="flex flex-row items-start">
-            {/* Opponent Stats only (avatar removed) */}
+            {/* Your stats (left) */}
             <div>
-              <div className="text-lg font-bold mb-2">{opponent.username} (Opponent)</div>
+              <div className="text-lg font-bold mb-2">{currentPlayer.username} (You)</div>
               <div className="flex items-center mb-1">
                 <span className="text-xs mr-2">HP:</span>
                 <div className="w-24 bg-gray-700 rounded-full h-2 mr-2 relative overflow-hidden">
                   <div
                     className="h-2 rounded-full absolute left-0 top-0 transition-[width] duration-[900ms] ease-out"
                     style={{
-                      width: `${opponentHpGhostPct}%`,
-                      backgroundColor: opponentGhostMode === 'damage' ? '#ef4444' : opponentGhostMode === 'heal' ? '#34d399' : '#34d399'
+                      width: `${youHpGhostPct}%`,
+                      backgroundColor: youGhostMode === 'damage' ? '#ef4444' : youGhostMode === 'heal' ? '#34d399' : '#34d399'
                     }}
                   />
                   <div
                     className="h-2 rounded-full absolute left-0 top-0 transition-[width] duration-300"
                     style={{
-                      width: `${(opponent.hp / opponent.maxHp) * 100}%`,
+                      width: `${(currentPlayer.hp / currentPlayer.maxHp) * 100}%`,
                       backgroundColor: '#23F5F9'
                     }}
                   />
                 </div>
-                <span className="text-sm">{opponent.hp}/{opponent.maxHp}</span>
+                <span className="text-sm">{currentPlayer.hp}/{currentPlayer.maxHp}</span>
               </div>
               <div className="text-sm">
-                Armor: <span className="user_status_text">{opponent.armor}</span> | Hand: <span className="user_status_text">{opponent.hand.length}</span>
+                Armor: <span className="user_status_text">{currentPlayer.armor}</span> | Hand: <span className="user_status_text">{currentPlayer.hand.length}</span>
               </div>
             </div>
           </div>
@@ -638,35 +638,35 @@ useEffect(() => {
     </div>
       
       
-      {/* Current Player Stats */}
+      {/* Opponent Stats */}
       <div className="absolute top-4 right-4 w-5/24 ">
        <div className="w-[300px] h-[130px] bg-[#2b2730] border-[3px] border-[#00f0ff] rounded-[16px] shadow-[0_0_12px_rgba(0,240,255,0.5)] bg-opacity-75 p-3 text-white mb-20 ml-auto">
         <div className="flex flex-row items-start">
-          {/* Stats only (avatar removed) */}
+          {/* Opponent stats (right) */}
           <div>
-            <div className="text-lg font-bold mb-2">{currentPlayer.username} (You)</div>
+            <div className="text-lg font-bold mb-2">{opponent.username} (Opponent)</div>
             <div className="flex items-center mb-1">
               <span className="text-xs mr-2">HP:</span>
               <div className="w-24 bg-gray-700 rounded-full h-2 mr-2 relative overflow-hidden">
                 <div
                   className="h-2 rounded-full absolute left-0 top-0 transition-[width] duration-[900ms] ease-out"
                   style={{
-                    width: `${youHpGhostPct}%`,
-                    backgroundColor: youGhostMode === 'damage' ? '#ef4444' : youGhostMode === 'heal' ? '#34d399' : '#34d399'
+                    width: `${opponentHpGhostPct}%`,
+                    backgroundColor: opponentGhostMode === 'damage' ? '#ef4444' : opponentGhostMode === 'heal' ? '#34d399' : '#34d399'
                   }}
                 />
                 <div
                   className="h-2 rounded-full absolute left-0 top-0 transition-[width] duration-300"
                   style={{
-                    width: `${(currentPlayer.hp / currentPlayer.maxHp) * 100}%`,
+                    width: `${(opponent.hp / opponent.maxHp) * 100}%`,
                     backgroundColor: '#23F5F9'
                   }}
                 />
               </div>
-              <span className="text-sm">{currentPlayer.hp}/{currentPlayer.maxHp}</span>
+              <span className="text-sm">{opponent.hp}/{opponent.maxHp}</span>
             </div>
             <div className="text-sm">
-              Armor: <span className="user_status_text">{currentPlayer.armor}</span> | Hand: <span className="user_status_text">{currentPlayer.hand.length}</span>
+              Armor: <span className="user_status_text">{opponent.armor}</span> | Hand: <span className="user_status_text">{opponent.hand.length}</span>
             </div>
           </div>
         </div>
@@ -880,13 +880,14 @@ useEffect(() => {
       {/* Battlefield Track */}
       <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
       <div className="bg-opacity-75 rounded-lg p-4 text-white overflow-x-auto whitespace-nowrap">
-      <div className="flex justify-center items-center space-x-8 mb-40">
+      <div className="flex flex-row-reverse justify-center items-center space-x-8 space-x-reverse mb-40">
+          {/* Reversed so you stand on the left and your opponent on the right */}
           {/* Opponent */}
           <div
             className={`flex flex-col items-center relative ${opponentGhostMode === 'damage' ? 'avatar-damage' : opponentGhostMode === 'heal' ? 'avatar-heal' : ''} ${opponentShakeArm ? 'avatar-shove' : ''}`}
           >
             <img
-              src={getPlayerAvatarRight(opponent)}
+              src={getPlayerAvatarLeft(opponent)}
               alt="Player 2"
               className="w-[174px] h-[261px]"
             />
@@ -914,7 +915,7 @@ useEffect(() => {
             }}
           >
             <img
-              src={getPlayerAvatarLeft(currentPlayer)}
+              src={getPlayerAvatarRight(currentPlayer)}
               alt="Player 1"
               className="w-[174px] h-[261px]"
             />
