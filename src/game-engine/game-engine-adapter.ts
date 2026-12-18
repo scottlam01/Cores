@@ -484,6 +484,14 @@ export class GameEngineAdapter {
    */
   private mapEffectType(oldType: string): string {
     const mapping: Record<string, string> = {
+      // New engine names map to themselves. Cards saved in a match's game
+      // state already use these names, so without them a saved armor,
+      // status, barrier or lose-HP step turned into damage on the next move.
+      'DEAL_DAMAGE': 'DEAL_DAMAGE',
+      'GAIN_ARMOR': 'GAIN_ARMOR',
+      'PLACE_BARRIER': 'PLACE_BARRIER',
+      'APPLY_STATUS': 'APPLY_STATUS',
+      'LOSE_HP': 'LOSE_HP',
       'DEAL': 'DEAL_DAMAGE',
       'damage': 'DEAL_DAMAGE',
       'HEAL': 'HEAL',
@@ -610,6 +618,14 @@ export class GameEngineAdapter {
       // Last played cards tracking
       lastPlayedCards: (newGameState as any).lastPlayedCards,
 
+      // Engine-only state, kept so statuses and bonuses last between moves
+      engine: {
+        activeEffects: newGameState.activeEffects,
+        pending_next_card_modifiers: newGameState.pending_next_card_modifiers,
+        action_limit: newGameState.action_limit,
+        actions_used: newGameState.actions_used
+      },
+
       // Legacy fields for compatibility
       activeEffects: [],
       fusionHistory: newGameState.fusionHistory || [],
@@ -649,9 +665,11 @@ export class GameEngineAdapter {
       // New action system (derive from old system)
       // Use the current player's state, not always player1
       // Action limit should always be 1 unless modified by effects
-      action_limit: 1,  // Base action limit is always 1
-      actions_used: oldGameState[oldGameState.currentTurn].cardsPlayedThisTurn || 0,
-      pending_next_card_modifiers: [],
+      // Restore engine-only state saved by convertToOldGameState. Older saves
+      // without it fall back to the base rules (1 play per turn).
+      action_limit: oldGameState.engine?.action_limit ?? 1,
+      actions_used: oldGameState.engine?.actions_used ?? (oldGameState[oldGameState.currentTurn].cardsPlayedThisTurn || 0),
+      pending_next_card_modifiers: (oldGameState.engine?.pending_next_card_modifiers ?? []) as NewGameState['pending_next_card_modifiers'],
 
       // Board state
       board: {
@@ -664,7 +682,7 @@ export class GameEngineAdapter {
           createdTurn: t.createdTurn
         })) || []
       },
-      activeEffects: [],
+      activeEffects: (oldGameState.engine?.activeEffects ?? []) as NewGameState['activeEffects'],
 
       // Legacy compatibility
       field: oldGameState.field,

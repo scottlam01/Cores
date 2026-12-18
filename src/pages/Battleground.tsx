@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback, useRef } from "react";
 import { useParams, useNavigate } from "react-router";
 import { useAuth } from "../contexts/AuthContext";
 import { useGameState } from "../hooks/useGameState";
-import { getPlayerStats } from "../utils/game-helpers";
+import { getPlayerStats, canStillPlayThisTurn, safeLogHtml } from "../utils/game-helpers";
 import { TURN_DURATION, GAME_PHASE, BOT_USER_ID, BOT_THINK_MS } from "../constants/game";
 import type { Card } from "../types/database";
 import LastPlayedCards from "../components/Game/LastPlayedCards";
@@ -443,11 +443,21 @@ useEffect(() => {
       const run = executeActionRef.current;
       const hand = gameStateRef.current?.player2.hand ?? [];
       void (async () => {
-        if (hand.length > 0) {
-          const card = hand[Math.floor(Math.random() * hand.length)];
-          await run({ type: 'PLAY_CARD', matchId: matchId!, playerId: BOT_USER_ID, data: { cardId: card.id } });
+        // Play a random card; keep going while the bot still has plays left
+        // this turn (SIGNATURE and extra-play cards), up to 3 cards.
+        let cards = hand;
+        let last: typeof gameState = null;
+        for (let i = 0; i < 3 && cards.length > 0; i++) {
+          const card = cards[Math.floor(Math.random() * cards.length)];
+          last = await run({ type: 'PLAY_CARD', matchId: matchId!, playerId: BOT_USER_ID, data: { cardId: card.id } });
+          if (!last || !canStillPlayThisTurn(last, 'player2')) break;
+          cards = last.player2.hand;
+          await new Promise(resolve => setTimeout(resolve, BOT_THINK_MS));
         }
-        await run({ type: 'END_TURN', matchId: matchId!, playerId: BOT_USER_ID });
+        // End the bot's turn unless its last card ended the game.
+        if (!last || (last.phase === GAME_PHASE.MAIN && last.currentTurn === 'player2')) {
+          await run({ type: 'END_TURN', matchId: matchId!, playerId: BOT_USER_ID });
+        }
       })();
     }, BOT_THINK_MS);
   }, [botTurnKey, matchId]);
@@ -686,7 +696,7 @@ useEffect(() => {
               <div
     key={index}
     className="mb-1"
-    dangerouslySetInnerHTML={{ __html: entry }}
+    dangerouslySetInnerHTML={{ __html: safeLogHtml(entry) }}
   />
             ))}
             <div ref={logEndRef} />
@@ -733,12 +743,18 @@ useEffect(() => {
             if (!isYourTurn || gameState.phase !== GAME_PHASE.MAIN || actionLoading) return;
             if (isDiscarding) return;
             if (selectedCard) {
-              await executeAction({
+              const afterPlay = await executeAction({
                 type: 'PLAY_CARD',
                 matchId: matchId!,
                 playerId: currentUser.id,
                 data: { cardId: selectedCard.id }
               });
+              // A SIGNATURE or extra-play card lets you play again this turn;
+              // only end the turn automatically when no plays are left.
+              if (afterPlay && canStillPlayThisTurn(afterPlay, afterPlay.currentTurn) &&
+                  afterPlay[afterPlay.currentTurn].id === currentUser.id) {
+                return;
+              }
               await executeAction({
                 type: 'END_TURN',
                 matchId: matchId!,

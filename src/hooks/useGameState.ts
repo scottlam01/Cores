@@ -16,7 +16,8 @@ interface UseGameStateReturn {
   selectedCard: Card | null;
   gameLog: string[];
   setSelectedCard: (card: Card | null) => void;
-  executeAction: (action: GameAction) => Promise<void>;
+  // Resolves to the new game state, or null if the action failed or was skipped.
+  executeAction: (action: GameAction) => Promise<GameState | null>;
   addToLog: (message: string) => void;
 
   // UI state helpers for animations/flows
@@ -79,8 +80,8 @@ export function useGameState({ matchId, currentUserId }: UseGameStateProps): Use
     return id;
   }, []);
 
-  const executeAction = useCallback(async (action: GameAction) => {
-    if (!gameState || actionLoading) return;
+  const executeAction = useCallback(async (action: GameAction): Promise<GameState | null> => {
+    if (!gameState || actionLoading) return null;
 
     setActionLoading(true);
     try {
@@ -104,12 +105,15 @@ export function useGameState({ matchId, currentUserId }: UseGameStateProps): Use
           result.logs.forEach(log => addToLog(log));
         }
         setSelectedCard(null);
+        return newState;
       } else {
         addToLog(`Action failed: ${result.error}`);
+        return null;
       }
     } catch (error) {
       console.error('Error executing action:', error);
       addToLog(`Error: ${String(error)}`);
+      return null;
     } finally {
       setActionLoading(false);
     }

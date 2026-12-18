@@ -206,8 +206,10 @@ export class EffectResolver {
       let modifiedDamage = damage;
       
       // Apply status modifiers (like DAMPENED)
-      if (!this.statusManager.shouldIgnoreNegativeStatus(gameState, targetPlayer.id)) {
-        modifiedDamage = this.statusManager.modifyDamage(gameState, targetPlayer.id, modifiedDamage);
+      // Statuses like DAMPENED weaken the attacker's damage, so look at the
+      // statuses on the player dealing the damage, not the one taking it.
+      if (!this.statusManager.shouldIgnoreNegativeStatus(gameState, playerId)) {
+        modifiedDamage = this.statusManager.modifyDamage(gameState, playerId, modifiedDamage);
       }
       
       // Store armor state before damage
@@ -524,6 +526,12 @@ export class EffectResolver {
    * SIGNATURE_BUFF implementation
    */
   private async executeSignatureBuff(step: EffectStep, gameState: GameState, _playerId: string, logs: string[]): Promise<void> {
+    // A SIGNATURE changes "your next card this turn", so it also lets the
+    // player play one more card this turn (game rules: "Some cards grant
+    // extra plays via SIGNATURE effects").
+    gameState.action_limit += 1;
+    logs.push(`You may play another card this turn (${gameState.actions_used}/${gameState.action_limit} plays used)`);
+
     // Handle both description-based and direct modifier formats
     if (step.modifiers?.nextCardModifier) {
       // Direct modifier format (from legacy conversion)

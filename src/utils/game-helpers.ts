@@ -114,3 +114,33 @@ export function generateBattlefieldArray(gameState: GameState): string[] {
   
   return field;
 }
+
+/**
+ * True when the given seat is on turn and still has a play left this turn
+ * (for example after a SIGNATURE card granted an extra play).
+ */
+export function canStillPlayThisTurn(gameState: GameState, seat: 'player1' | 'player2'): boolean {
+  return (
+    gameState.phase === 'MAIN' &&
+    gameState.currentTurn === seat &&
+    gameState[seat].canPlayAdditionalCards
+  );
+}
+
+/**
+ * Make a game-log line safe to render as HTML. Log lines include player
+ * names, which players choose themselves, so everything is escaped first and
+ * then only the simple formatting tags the log uses (<b>, <i>, <br/>) are
+ * turned back on.
+ */
+export function safeLogHtml(entry: string): string {
+  const escaped = entry
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+  return escaped.replace(/&lt;(\/?)(b|i)&gt;|&lt;br\s*\/?&gt;/g, (_m, slash: string | undefined, tag: string | undefined) =>
+    tag ? `<${slash ?? ''}${tag}>` : '<br/>'
+  );
+}

@@ -124,6 +124,14 @@ export interface GameState {
   fusionHistory: FusionRecord[];     // Track fusions this game
   turnTimer: TurnTimerState;         // Timer info
   effectLog: EffectLogEntry[];       // Debug/replay data
+  // Game-engine state that has no old-format equivalent (statuses, next-card
+  // bonuses, plays allowed/used this turn). Saved so it survives between moves.
+  engine?: {
+    activeEffects: unknown[];
+    pending_next_card_modifiers: unknown[];
+    action_limit: number;
+    actions_used: number;
+  };
   lastPlayedCards?: {                // Track last played card for each player
     player1?: Card;
     player2?: Card;
