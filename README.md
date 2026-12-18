@@ -31,6 +31,10 @@ Cores started as a 2025 university capstone built by a team of students. I've si
 | <img src="docs/screenshots/lobby.png" alt="Lobby with element picker, Create Match and Play vs Bot" width="440"> | <img src="docs/screenshots/battle-cards.png" alt="Choosing a card to play from the hand" width="440"> |
 | Pick an element, then host a match or start one against the bot. | Your hand, the game log and the last cards played update live for both players. |
 
+## Design system
+
+The colors, text styles (Orbitron, Roboto and Montserrat), logo, game art and tutorial slides are in a [public Penpot library](https://design.penpot.app/?screen=viewer&file-id=250bbed6-231d-8173-8009-1de17e4e2405&page-id=02d86e3f-6c15-80d5-8009-1de827464b63&section=interactions&index=0&share-id=cb049df9-7242-45cf-ac71-aaecafaf9213). You can look through it in your browser without an account.
+
 ## What I built
 
 **A bot opponent.** "Play vs Bot" starts a match against CoreBot right away, so you can play alone. It picks a random element, plays random legal cards, and uses any bonus plays its cards earn. CoreBot is a real database user with its own access rules, so nobody can sign in as it or edit its profile.
