@@ -368,35 +368,27 @@ useEffect(() => {
     prevHandRef.current = currentIds;
   }, [gameState, currentUser]);
 
-  // Turn timer
+  // Turn timer: count down once per second while it's your turn.
+  // The countdown only changes state; ending the turn happens in a separate
+  // effect below so it can't fire twice (React may run state updaters twice).
+  const isMyTimedTurn =
+    !!gameState &&
+    gameState.phase === GAME_PHASE.MAIN &&
+    getPlayerStats(gameState, currentUser?.id || '').isYourTurn;
+
   useEffect(() => {
-    if (!gameState || gameState.phase !== GAME_PHASE.MAIN) return;
-    
-    const { isYourTurn } = getPlayerStats(gameState, currentUser?.id || '');
-    if (!isYourTurn) {
+    if (!isMyTimedTurn) {
       setTimeLeft(TURN_DURATION);
       setShowHurryUp(false);
       return;
     }
 
     const timer = setInterval(() => {
-      setTimeLeft(prev => {
-        const next = prev <= 1 ? TURN_DURATION : prev - 1;
-        // Toggle hurry-up overlay when below or equal 10s and it's your turn
-        if (prev <= 11 && prev > 1) {
-          setShowHurryUp(true);
-        }
-        if (prev <= 1) {
-          // Auto-end turn when timer reaches 0
-          handleEndTurn();
-          setShowHurryUp(false);
-        }
-        return next;
-      });
+      setTimeLeft(prev => (prev > 0 ? prev - 1 : 0));
     }, 1000);
 
     return () => clearInterval(timer);
-  }, [gameState, currentUser]);
+  }, [isMyTimedTurn]);
 
   // Handle card play
   const handleCardPlay = useCallback(async (cardId: number) => {
@@ -446,6 +438,22 @@ useEffect(() => {
     });
     setTimeLeft(TURN_DURATION);
   }, [gameState, currentUser, matchId, executeAction]);
+
+  // Show the hurry-up warning in the last 10 seconds and end the turn once
+  // when time runs out.
+  const autoEndFiredRef = useRef(false);
+  useEffect(() => {
+    if (!isMyTimedTurn) {
+      autoEndFiredRef.current = false;
+      return;
+    }
+    setShowHurryUp(timeLeft > 0 && timeLeft <= 10);
+    if (timeLeft === 0 && !autoEndFiredRef.current) {
+      autoEndFiredRef.current = true;
+      setShowHurryUp(false);
+      void handleEndTurn();
+    }
+  }, [timeLeft, isMyTimedTurn, handleEndTurn]);
 
   // Handle forfeit
   const [opponentForfeitCountdown, setOpponentForfeitCountdown] = useState<number | null>(null);

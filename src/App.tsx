@@ -1,5 +1,4 @@
 import { Routes, Route } from 'react-router';
-import { AuthProvider } from "./contexts/AuthContext";
 import { useAuth } from "./contexts/AuthContext";
 import GameLobby from './components/Game/GameLobby'
 import { ErrorBoundary } from './components/ErrorBoundary'
@@ -22,8 +21,7 @@ function App() {
     : null;
 
   return (
-    <AuthProvider>
-      <ErrorBoundary>
+    <ErrorBoundary>
         <div className="min-h-screen bg-gray-900">
           <main>
             <Routes>
@@ -38,8 +36,7 @@ function App() {
             </Routes>
           </main>
         </div>
-      </ErrorBoundary>
-    </AuthProvider>
+    </ErrorBoundary>
   )
 }
 
