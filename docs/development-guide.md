@@ -33,20 +33,10 @@
    ```
 
 3. **Environment Configuration**
-   Create a `.env.local` file in the root directory:
-   ```env
-   VITE_SUPABASE_URL=your-supabase-project-url
-   VITE_SUPABASE_ANON_KEY=your-supabase-anon-key
-   ```
+   Copy `.env.example` to `.env` and fill in your Supabase project URL and anon key.
 
 4. **Database Setup**
-   ```bash
-   # Run migrations
-   npm run migrate:db
-   
-   # Populate card data
-   npm run setup:db
-   ```
+   In the Supabase SQL Editor, run `supabase/cores-setup.sql`. It creates the tables, access rules, functions and all 90 cards. See the README for the Google sign-in setup.
 
 5. **Start Development Server**
    ```bash
