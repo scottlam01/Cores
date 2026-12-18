@@ -37,7 +37,7 @@ const StatsModal = ({ onClose, currentUser }: StatsModalProps) => {
 
     for (const match of matches) {
       const player2 = match.game_state?.player2;
-      if (!player2 || player2.id !== player2Id) continue;
+      if (player2?.id !== player2Id) continue;
 
       // Count elements and cards
       for (const card of player2.deck || []) {

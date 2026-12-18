@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useParams, useNavigate } from "react-router";
 import { useAuth } from "../contexts/AuthContext";
 import { useGameState } from "../hooks/useGameState";
@@ -253,7 +253,7 @@ useEffect(() => {
    
    // Debug logging
    
-   if (!last || last.type !== 'PLAY_CARD' || !last.data) return;
+   if (last?.type !== 'PLAY_CARD' || !last.data) return;
    
    // Check for shove in multiple possible formats
    const isShove = last.data.effect === 'SHOVE' ||

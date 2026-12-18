@@ -6,8 +6,7 @@ import type {
   CardEffect,
   Match,
   MatchHistory,
-  GameState,
-  MatchStatus
+  GameState
 } from '../types/database';
 
 // Initialize Supabase client
@@ -143,7 +142,7 @@ export const matchService = {
       .from('matches')
       .insert({
         player1_id: player1Id,
-        status: 'WAITING_FOR_PLAYER' as MatchStatus,
+        status: 'WAITING_FOR_PLAYER',
         turn_number: 0
       })
       .select(`
@@ -160,7 +159,7 @@ export const matchService = {
       .from('matches')
       .update({
         player2_id: player2Id,
-        status: 'STARTING' as MatchStatus
+        status: 'STARTING'
       })
       .eq('id', matchId)
       .eq('status', 'WAITING_FOR_PLAYER')
@@ -178,7 +177,7 @@ export const matchService = {
     const { data, error } = await supabase
       .from('matches')
       .update({
-        status: 'IN_PROGRESS' as MatchStatus,
+        status: 'IN_PROGRESS',
         current_player: 'player1',
         game_state: gameState,
         turn_number: 1
@@ -218,7 +217,7 @@ export const matchService = {
     const { data, error } = await supabase
       .from('matches')
       .update({
-        status: 'FINISHED' as MatchStatus,
+        status: 'FINISHED',
         winner_id: winnerId,
         current_player: null
       })

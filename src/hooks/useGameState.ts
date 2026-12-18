@@ -59,24 +59,24 @@ export function useGameState({ matchId, currentUserId }: UseGameStateProps): Use
   const stageHideCard = useCallback((id: number) => {
     hiddenCardIdsRef.current.add(id);
     // force a state bump by copying gameState to new reference when available
-    setGameState(prev => (prev ? { ...prev } as GameState : prev));
+    setGameState(prev => (prev ? { ...prev } : prev));
   }, []);
 
   const clearHidden = useCallback((id: number) => {
     if (hiddenCardIdsRef.current.has(id)) {
       hiddenCardIdsRef.current.delete(id);
-      setGameState(prev => (prev ? { ...prev } as GameState : prev));
+      setGameState(prev => (prev ? { ...prev } : prev));
     }
   }, []);
 
   const enqueueDeal = useCallback((ids: number[]) => {
     dealingQueueRef.current.push(...ids);
-    setGameState(prev => (prev ? { ...prev } as GameState : prev));
+    setGameState(prev => (prev ? { ...prev } : prev));
   }, []);
 
   const dequeueDeal = useCallback(() => {
     const id = dealingQueueRef.current.shift();
-    setGameState(prev => (prev ? { ...prev } as GameState : prev));
+    setGameState(prev => (prev ? { ...prev } : prev));
     return id;
   }, []);
 
