@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useState, ReactNode } from "react";
 import { supabase } from "../services/supabase";
 import type { Session } from "@supabase/supabase-js";
 
@@ -9,6 +9,8 @@ interface AuthContextType {
   signOut: () => Promise<void>;
   signIn: () => Promise<void>;
   userProfile: any;
+  // Re-read the profile, e.g. right after the player saves a new avatar
+  refreshProfile: () => Promise<void>;
 }
 
 /**
@@ -27,21 +29,23 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [userProfile, setUserProfile] = useState<any>(null);
 
   // Fetch the user userProfile from Supabase
-  useEffect(() => {
-  const fetchProfile = async () => {
-    if (session?.user?.id) {
+  const userId = session?.user?.id;
+  const refreshProfile = useCallback(async () => {
+    if (userId) {
       const { data } = await supabase
         .from("users")
         .select("*")
-        .eq("id", session.user.id)
+        .eq("id", userId)
         .single();
       setUserProfile(data);
     } else {
       setUserProfile(null);
     }
-  };
-  void fetchProfile();
-}, [session]);
+  }, [userId]);
+
+  useEffect(() => {
+    void refreshProfile();
+  }, [session, refreshProfile]);
 
   // On mount, get the current session and subscribe to auth state changes
   useEffect(() => {
@@ -74,7 +78,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   // Provide session state and auth actions to all children
   return (
-    <AuthContext.Provider value={{ session, setSession, signOut, signIn, userProfile }}>
+    <AuthContext.Provider value={{ session, setSession, signOut, signIn, userProfile, refreshProfile }}>
       {children}
     </AuthContext.Provider>
   );

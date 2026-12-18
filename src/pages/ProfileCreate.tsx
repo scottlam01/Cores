@@ -24,7 +24,7 @@ const avatars = [
 ];
 
 const ProfileCreate = () => {
-  const { session } = useAuth();
+  const { session, refreshProfile } = useAuth();
   const [username, setUsername] = useState("");
   const [selectedAvatar, setSelectedAvatar] = useState<string | null>(null);
   const navigate = useNavigate();
@@ -87,6 +87,9 @@ const ProfileCreate = () => {
     return;
   }
 
+  // Load the saved username and avatar before showing the home screen,
+  // otherwise it opens with the old, empty profile.
+  await refreshProfile();
   void navigate("/home");
 };
 

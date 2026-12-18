@@ -126,12 +126,16 @@ const Home = () => {
         />
         <div className="relative w-[320px]">
         {/* Overlayed avatar - just the image */}
-        <img
-          src={userProfile?.avatar ? avatarMap[userProfile.avatar] : undefined}
-          alt="User Avatar"
-          className="absolute top-[1.2%] left-[82%] -translate-x-1/2 w-27 h-27 rounded-lg z-10 cursor-pointer"
-          onClick={() => setShowUserMenu((prev) => !prev)}
-        />
+        {/* Only draw the avatar once the profile has loaded, so the
+            browser never shows the alt text in its place */}
+        {userProfile?.avatar && avatarMap[userProfile.avatar] && (
+          <img
+            src={avatarMap[userProfile.avatar]}
+            alt="User Avatar"
+            className="absolute top-[1.2%] left-[82%] -translate-x-1/2 w-27 h-27 rounded-lg z-10 cursor-pointer"
+            onClick={() => setShowUserMenu((prev) => !prev)}
+          />
+        )}
         {/* Overlayed username */}
        <div
           className="absolute top-[36%] left-[36%] -translate-x-1/2 w-[200px] min-w-0 z-20 flex justify-center items-center px-2 py-1"
