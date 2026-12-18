@@ -1,5 +1,5 @@
 -- =====================================================================
--- Cores database setup (v1.0, 2026-12-18)
+-- Cores database setup (v1.1, 2026-12-18)
 -- Paste this whole file into the Supabase SQL Editor and press Run.
 -- Run it once, on an empty project. It is wrapped in one transaction:
 -- if any line fails, nothing is saved.
@@ -21,15 +21,19 @@ CREATE TYPE public.action_type AS ENUM (
 
 -- 2. Tables -----------------------------------------------------------
 
--- Player profiles. The row id IS the Supabase sign-in user id (the code
--- looks players up with users.id = session.user.id). No row exists until
--- the player finishes the "create profile" screen; the app relies on that
--- to send first-time players there.
+-- Player profiles. For real players the row id IS the Supabase sign-in user
+-- id (the code looks players up with users.id = session.user.id). No row
+-- exists until the player finishes the "create profile" screen; the app
+-- relies on that to send first-time players there.
+-- One extra row is the built-in bot (is_bot = true). It has no sign-in
+-- account, which is why id is not a foreign key to auth.users; the access
+-- rules below still only let a signed-in player create their own row.
 CREATE TABLE public.users (
-  id           uuid PRIMARY KEY REFERENCES auth.users (id) ON DELETE CASCADE,
+  id           uuid PRIMARY KEY,
   auth_user_id uuid GENERATED ALWAYS AS (id) STORED,
   username     varchar(50) NOT NULL UNIQUE,
   avatar       text,
+  is_bot       boolean NOT NULL DEFAULT false,
   created_at   timestamptz NOT NULL DEFAULT now(),
   last_active  timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT username_length CHECK (char_length(username) BETWEEN 1 AND 50),
@@ -127,7 +131,8 @@ BEGIN
     RAISE EXCEPTION 'player 2 cannot change once set';
   END IF;
   IF OLD.player2_id IS NULL AND NEW.player2_id IS NOT NULL
-     AND auth.uid() IS NOT NULL AND NEW.player2_id <> auth.uid() THEN
+     AND auth.uid() IS NOT NULL AND NEW.player2_id <> auth.uid()
+     AND NOT (NEW.player2_id = '00000000-0000-4000-8000-000000000b07' AND OLD.player1_id = auth.uid()) THEN
     RAISE EXCEPTION 'you can only join a match as yourself';
   END IF;
   RETURN NEW;
@@ -137,6 +142,19 @@ $$;
 CREATE TRIGGER matches_guard_update
   BEFORE UPDATE ON public.matches
   FOR EACH ROW EXECUTE FUNCTION public.guard_match_update();
+
+-- When a sign-in account is deleted, delete that player's profile too.
+CREATE FUNCTION public.delete_profile_for_auth_user()
+RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$
+BEGIN
+  DELETE FROM public.users WHERE id = OLD.id AND NOT is_bot;
+  RETURN OLD;
+END;
+$$;
+
+CREATE TRIGGER on_auth_user_deleted
+  AFTER DELETE ON auth.users
+  FOR EACH ROW EXECUTE FUNCTION public.delete_profile_for_auth_user();
 
 -- 4. Access rules (Row Level Security) ---------------------------------
 
@@ -158,7 +176,7 @@ GRANT SELECT, INSERT ON public.match_history TO authenticated;
 CREATE POLICY users_select ON public.users
   FOR SELECT TO authenticated USING (true);
 CREATE POLICY users_insert_own ON public.users
-  FOR INSERT TO authenticated WITH CHECK (id = (SELECT auth.uid()));
+  FOR INSERT TO authenticated WITH CHECK (id = (SELECT auth.uid()) AND NOT is_bot);
 CREATE POLICY users_update_own ON public.users
   FOR UPDATE TO authenticated USING (id = (SELECT auth.uid())) WITH CHECK (id = (SELECT auth.uid()));
 
@@ -176,14 +194,17 @@ CREATE POLICY matches_select ON public.matches
     OR player1_id = (SELECT auth.uid())
     OR player2_id = (SELECT auth.uid())
   );
--- You can only host a game as yourself, and it starts empty.
+-- You can only host a game as yourself. It starts either empty and open,
+-- or already filled by the built-in bot.
 CREATE POLICY matches_insert_host ON public.matches
   FOR INSERT TO authenticated
   WITH CHECK (
     player1_id = (SELECT auth.uid())
-    AND player2_id IS NULL
-    AND status = 'WAITING_FOR_PLAYER'
     AND winner_id IS NULL
+    AND (
+      (player2_id IS NULL AND status = 'WAITING_FOR_PLAYER')
+      OR (player2_id = '00000000-0000-4000-8000-000000000b07' AND status = 'STARTING')
+    )
   );
 -- Players in a game can update it; anyone can fill the empty seat of an
 -- open game (the trigger above makes sure they join as themselves).
@@ -313,12 +334,18 @@ GRANT EXECUTE ON FUNCTION public.get_match_details(uuid) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.play_card(uuid, uuid, bigint, jsonb, jsonb) TO authenticated;
 REVOKE EXECUTE ON FUNCTION public.set_updated_at() FROM PUBLIC, anon, authenticated;
 REVOKE EXECUTE ON FUNCTION public.guard_match_update() FROM PUBLIC, anon, authenticated;
+REVOKE EXECUTE ON FUNCTION public.delete_profile_for_auth_user() FROM PUBLIC, anon, authenticated;
 
 -- 6. Live updates -------------------------------------------------------
 -- The battle screen listens for changes to its match row.
 ALTER PUBLICATION supabase_realtime ADD TABLE public.matches;
 
--- 7. Cards --------------------------------------------------------------
+-- 7. Built-in bot opponent ----------------------------------------------
+-- The id must match BOT_USER_ID in src/constants/game.ts.
+INSERT INTO public.users (id, username, avatar, is_bot)
+VALUES ('00000000-0000-4000-8000-000000000b07', 'CoreBot', 'earth', true);
+
+-- 8. Cards --------------------------------------------------------------
 -- (generated from cards.py)
 -- 4. Starting cards: 60 recovered cards (Fire, Water, Earth, Air)
 INSERT INTO public.cards (id, name, element, description) VALUES

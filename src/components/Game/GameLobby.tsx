@@ -69,6 +69,7 @@ export function GameLobby({ currentUser }: GameLobbyProps) {
     joinLoading,
     refreshMatches,
     createMatch: createMatchHook,
+    createBotMatch: createBotMatchHook,
     joinMatch: joinMatchHook
   } = useMatchManagement({ userId: currentUser?.id || '' });
  
@@ -104,6 +105,13 @@ export function GameLobby({ currentUser }: GameLobbyProps) {
       setHostMatchId(result.match.id);
     }
   }, [createMatchHook, selectedElement]);
+
+  const handleCreateBotMatch = useCallback(async () => {
+    const result = await createBotMatchHook(selectedElement);
+    if (result?.success && result?.match) {
+      void navigate(`/battleground/${result.match.id}`);
+    }
+  }, [createBotMatchHook, selectedElement, navigate]);
 
   const handleJoinMatch = useCallback(async (matchId: string) => {
     const result = await joinMatchHook(matchId, joiningElement);
@@ -415,6 +423,17 @@ export function GameLobby({ currentUser }: GameLobbyProps) {
             ) : (
               `Create Match as ${selectedElement}`
             )}
+          </button>
+        </div>
+        <div className="flex justify-center">
+          <button
+            onClick={handleCreateBotMatch}
+            disabled={creating}
+            className="bg-[#111c2e] border-2 border-purple-400 px-8 py-3 rounded-2xl hover:bg-purple-600 text-lg disabled:bg-gray-600 font-semibold transition-all mt-3"
+            aria-label="Play against the bot"
+            title="Start right away against a bot that plays a random card each turn"
+          >
+            {`Play vs Bot as ${selectedElement}`}
           </button>
         </div>
       </section>

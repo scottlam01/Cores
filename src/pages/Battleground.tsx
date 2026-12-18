@@ -3,7 +3,7 @@ import { useParams, useNavigate } from "react-router";
 import { useAuth } from "../contexts/AuthContext";
 import { useGameState } from "../hooks/useGameState";
 import { getPlayerStats } from "../utils/game-helpers";
-import { TURN_DURATION, GAME_PHASE } from "../constants/game";
+import { TURN_DURATION, GAME_PHASE, BOT_USER_ID, BOT_THINK_MS } from "../constants/game";
 import type { Card } from "../types/database";
 import LastPlayedCards from "../components/Game/LastPlayedCards";
 
@@ -77,6 +77,7 @@ const Battleground = () => {
  
  // Get game state using the correct API
  const {
+   match,
    gameState,
    gameLog,
    selectedCard,
@@ -413,6 +414,47 @@ useEffect(() => {
     });
     setTimeLeft(TURN_DURATION);
   }, [gameState, currentUser, matchId, executeAction]);
+
+  // Bot opponent. In a match against the bot, the host's browser plays the
+  // bot's turn: wait a moment, play a random card from its hand, then end
+  // its turn. Runs once per bot turn (keyed by turn number).
+  const isBotMatch = match?.player2_id === BOT_USER_ID;
+  const botTurnKey =
+    gameState &&
+    isBotMatch &&
+    gameState.phase === GAME_PHASE.MAIN &&
+    gameState.currentTurn === 'player2' &&
+    gameState.player1.id === currentUser?.id
+      ? gameState.turnNumber
+      : null;
+  const gameStateRef = useRef(gameState);
+  gameStateRef.current = gameState;
+  const executeActionRef = useRef(executeAction);
+  executeActionRef.current = executeAction;
+  const botTurnHandledRef = useRef<number | null>(null);
+  const botTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (botTurnKey === null || botTurnHandledRef.current === botTurnKey) return;
+    botTurnHandledRef.current = botTurnKey;
+
+    botTimerRef.current = window.setTimeout(() => {
+      // Use one executeAction for both steps, like the Play button does.
+      const run = executeActionRef.current;
+      const hand = gameStateRef.current?.player2.hand ?? [];
+      void (async () => {
+        if (hand.length > 0) {
+          const card = hand[Math.floor(Math.random() * hand.length)];
+          await run({ type: 'PLAY_CARD', matchId: matchId!, playerId: BOT_USER_ID, data: { cardId: card.id } });
+        }
+        await run({ type: 'END_TURN', matchId: matchId!, playerId: BOT_USER_ID });
+      })();
+    }, BOT_THINK_MS);
+  }, [botTurnKey, matchId]);
+
+  useEffect(() => () => {
+    if (botTimerRef.current !== null) window.clearTimeout(botTimerRef.current);
+  }, []);
 
   // Show the hurry-up warning in the last 10 seconds and end the turn once
   // when time runs out.

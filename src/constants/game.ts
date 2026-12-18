@@ -6,6 +6,13 @@ export const MAX_HAND_SIZE = 5;
 export const STARTING_HP = 20;
 export const TURN_DURATION = 60; // seconds
 
+// Built-in bot opponent. This id matches the bot row created by
+// supabase/cores-setup.sql. The bot has no sign-in account; the host's
+// browser plays its turns.
+export const BOT_USER_ID = '00000000-0000-4000-8000-000000000b07';
+export const BOT_THINK_MS = 1500;
+export const BOT_ELEMENTS = ['FIRE', 'WATER', 'EARTH', 'AIR'] as const;
+
 // Match status constants
 export const MATCH_STATUS = {
   WAITING_FOR_PLAYER: 'WAITING_FOR_PLAYER',

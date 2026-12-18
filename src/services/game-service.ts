@@ -8,6 +8,7 @@ import type {
   Element
 } from '../types/database';
 import type { GameAction } from '../game-engine/types';
+import { BOT_USER_ID, BOT_ELEMENTS } from '../constants/game';
 
 export class GameService {
   private gameEngine: GameEngineAdapter;
@@ -49,6 +50,47 @@ export class GameService {
     } catch (error) {
       console.error('Error creating match:', error);
       return { success: false, error: 'Failed to create match' };
+    }
+  }
+
+  /**
+   * Create a match against the built-in bot and start it right away.
+   * The bot gets a random element that has cards.
+   */
+  async createBotMatch(playerId: string, element?: Element): Promise<{ success: boolean; match?: Match; error?: string }> {
+    try {
+      const botElement = BOT_ELEMENTS[Math.floor(Math.random() * BOT_ELEMENTS.length)];
+      const { data: match, error } = await supabase
+        .from('matches')
+        .insert({
+          player1_id: playerId,
+          player1_element: element,
+          player2_id: BOT_USER_ID,
+          player2_element: botElement,
+          status: 'STARTING',
+          turn_number: 0
+        })
+        .select(`
+          *,
+          player1:player1_id(id, username),
+          player2:player2_id(id, username)
+        `)
+        .single();
+
+      if (error) {
+        console.error('Error creating bot match:', error);
+        return { success: false, error: error.message };
+      }
+
+      this.currentMatchId = match.id;
+      const init = await this.initializeGame(match);
+      if (!init.success) {
+        return { success: false, error: init.error ?? 'Failed to start bot match' };
+      }
+      return { success: true, match };
+    } catch (error) {
+      console.error('Error creating bot match:', error);
+      return { success: false, error: 'Failed to create bot match' };
     }
   }
 
@@ -227,7 +269,9 @@ const player2Element = match.player2_element || 'EARTH'; // Default to EARTH if 
       }
 
       // Handle card play logging
-      if (action.type === 'PLAY_CARD') {
+      // The bot has no sign-in account, so its moves aren't written to the
+      // match log (the server only logs moves made by the signed-in player).
+      if (action.type === 'PLAY_CARD' && action.playerId !== BOT_USER_ID) {
         await supabase.rpc('play_card', {
           p_match_id: this.currentMatchId,
           p_player_id: action.playerId,

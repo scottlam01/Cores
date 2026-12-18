@@ -23,6 +23,7 @@ interface UseMatchManagementReturn {
   creating: boolean;
   joinLoading: string | null;
   createMatch: (element?: Element) => Promise<MatchResult | null>;
+  createBotMatch: (element?: Element) => Promise<MatchResult | null>;
   joinMatch: (matchId: string, element?: Element) => Promise<JoinResult | null>;
   refreshMatches: () => Promise<void>;
 }
@@ -59,6 +60,25 @@ export function useMatchManagement({ userId }: UseMatchManagementProps): UseMatc
     } catch (error) {
       console.error('Error creating match:', error);
       alert('Failed to create match');
+      return null;
+    } finally {
+      setCreating(false);
+    }
+  }, [userId]);
+
+  const createBotMatch = useCallback(async (element?: Element): Promise<MatchResult | null> => {
+    if (!userId) return null;
+
+    setCreating(true);
+    try {
+      const result = await gameService.createBotMatch(userId, element);
+      if (!result.success && result.error) {
+        alert(result.error);
+      }
+      return result;
+    } catch (error) {
+      console.error('Error creating bot match:', error);
+      alert('Failed to create bot match');
       return null;
     } finally {
       setCreating(false);
@@ -102,6 +122,7 @@ export function useMatchManagement({ userId }: UseMatchManagementProps): UseMatc
     creating,
     joinLoading,
     createMatch,
+    createBotMatch,
     joinMatch,
     refreshMatches: fetchMatches
   };

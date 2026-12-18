@@ -14,6 +14,8 @@ DROP FUNCTION IF EXISTS public.get_match_details(uuid);
 DROP FUNCTION IF EXISTS public.play_card(uuid, uuid, bigint, jsonb, jsonb);
 DROP FUNCTION IF EXISTS public.set_updated_at() CASCADE;
 DROP FUNCTION IF EXISTS public.guard_match_update() CASCADE;
+DROP TRIGGER IF EXISTS on_auth_user_deleted ON auth.users;
+DROP FUNCTION IF EXISTS public.delete_profile_for_auth_user() CASCADE;
 DROP TYPE IF EXISTS public.action_type;
 DROP TYPE IF EXISTS public.match_status_type;
 DROP TYPE IF EXISTS public.element_type;
