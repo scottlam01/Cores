@@ -58,8 +58,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const signIn = async () => {
     await supabase.auth.signInWithOAuth({
       provider: "google",
-      // You can delete this options block if you don't want to see account picker
       options: {
+        // Come back to the site the player signed in from (local or live)
+        redirectTo: window.location.origin,
+        // Always show the Google account picker
         queryParams: { prompt: 'select_account' }
       }
     });

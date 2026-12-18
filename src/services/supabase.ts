@@ -11,11 +11,11 @@ import type {
 } from '../types/database';
 
 // Initialize Supabase client
-const supabaseURL = import.meta.env.VITE_SUPABASE_URL || "https://ucmbotytmulpufqsawir.supabase.co";
+const supabaseURL = import.meta.env.VITE_SUPABASE_URL;
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
-if (!supabaseAnonKey) {
-  throw new Error('Missing VITE_SUPABASE_ANON_KEY environment variable');
+if (!supabaseURL || !supabaseAnonKey) {
+  throw new Error('Missing VITE_SUPABASE_URL or VITE_SUPABASE_ANON_KEY environment variable');
 }
 
 export const supabase = createClient<Database>(supabaseURL, supabaseAnonKey, {
