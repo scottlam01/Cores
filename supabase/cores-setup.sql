@@ -1,5 +1,5 @@
 -- =====================================================================
--- Cores database setup (v1.2, 2026-12-18): 90 cards
+-- Cores database setup (v1.3, 2026-12-18): 90 cards
 -- Paste this whole file into the Supabase SQL Editor and press Run.
 -- Run it once, on an empty project. It is wrapped in one transaction:
 -- if any line fails, nothing is saved.
@@ -339,6 +339,16 @@ REVOKE EXECUTE ON FUNCTION public.delete_profile_for_auth_user() FROM PUBLIC, an
 -- 6. Live updates -------------------------------------------------------
 -- The battle screen listens for changes to its match row.
 ALTER PUBLICATION supabase_realtime ADD TABLE public.matches;
+
+-- Newer Supabase projects add a helper, rls_auto_enable(), that turns on
+-- Row Level Security for new tables. It runs by itself; nobody needs to
+-- call it through the API, so the Security Advisor asks for this revoke.
+DO $$
+BEGIN
+  IF to_regprocedure('public.rls_auto_enable()') IS NOT NULL THEN
+    REVOKE EXECUTE ON FUNCTION public.rls_auto_enable() FROM anon, authenticated, public;
+  END IF;
+END $$;
 
 -- 7. Built-in bot opponent ----------------------------------------------
 -- The id must match BOT_USER_ID in src/constants/game.ts.
