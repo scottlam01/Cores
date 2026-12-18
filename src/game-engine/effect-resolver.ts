@@ -178,7 +178,7 @@ export class EffectResolver {
           break;
           
         default:
-          logs.push(`Unknown effect type: ${step.type}`);
+          logs.push(`Unknown effect type: ${String((step as { type: unknown }).type)}`);
           return { success: false, gameState, logs };
       }
       
@@ -332,7 +332,6 @@ export class EffectResolver {
    */
   private async executeShove(step: EffectStep, gameState: GameState, playerId: string, logs: string[]): Promise<void> {
     const spaces = step.value || 1;
-    const player = this.getPlayer(gameState, playerId);
     const opponent = this.getOpponent(gameState, playerId);
     
     // Check if opponent can be moved
@@ -441,7 +440,7 @@ export class EffectResolver {
     
     // Store on-break effect if specified in modifiers
     if (step.modifiers?.onBreak) {
-      let onBreakEffect = { ...step.modifiers.onBreak };
+      const onBreakEffect = { ...step.modifiers.onBreak };
       
       // Handle special on-break modifiers
       if (onBreakEffect.modifiers?.halfArmorGained) {
@@ -467,7 +466,7 @@ export class EffectResolver {
   /**
    * PLACE_BARRIER implementation
    */
-  private async executePlaceBarrier(step: EffectStep, gameState: GameState, playerId: string, logs: string[]): Promise<void> {
+  private async executePlaceBarrier(_step: EffectStep, gameState: GameState, playerId: string, logs: string[]): Promise<void> {
     const player = this.getPlayer(gameState, playerId);
     
     const barrier: BarrierToken = {
@@ -507,7 +506,7 @@ export class EffectResolver {
   /**
    * EXTRA_PLAY implementation
    */
-  private async executeExtraPlay(step: EffectStep, gameState: GameState, playerId: string, logs: string[]): Promise<void> {
+  private async executeExtraPlay(_step: EffectStep, gameState: GameState, playerId: string, logs: string[]): Promise<void> {
     // When a card with extra_play resolves, increment action_limit by 1
     gameState.action_limit += 1;
     logs.push(`Action limit increased to ${gameState.action_limit}`);
@@ -524,7 +523,7 @@ export class EffectResolver {
   /**
    * SIGNATURE_BUFF implementation
    */
-  private async executeSignatureBuff(step: EffectStep, gameState: GameState, playerId: string, logs: string[]): Promise<void> {
+  private async executeSignatureBuff(step: EffectStep, gameState: GameState, _playerId: string, logs: string[]): Promise<void> {
     // Handle both description-based and direct modifier formats
     if (step.modifiers?.nextCardModifier) {
       // Direct modifier format (from legacy conversion)
@@ -652,7 +651,7 @@ export class EffectResolver {
   private parseSignatureDescription(description: string): EffectStep | null {
     // Parse patterns like "Your next card this turn gains: 'DEAL 2 DAMAGE to Opponent'"
     if (description.includes('DEAL') && description.includes('DAMAGE')) {
-      const match = description.match(/DEAL (\d+) DAMAGE/i);
+      const match = /DEAL (\d+) DAMAGE/i.exec(description);
       return {
         type: 'DEAL_DAMAGE',
         value: match ? parseInt(match[1]) : 1,
@@ -661,7 +660,7 @@ export class EffectResolver {
     }
     
     if (description.includes('HEAL') && description.includes('HP')) {
-      const match = description.match(/HEAL (\d+) HP/i);
+      const match = /HEAL (\d+) HP/i.exec(description);
       return {
         type: 'HEAL',
         value: match ? parseInt(match[1]) : 1,
@@ -670,7 +669,7 @@ export class EffectResolver {
     }
     
     if (description.includes('MOVE') && description.includes('spaces')) {
-      const match = description.match(/MOVE Self (\d+) spaces/i);
+      const match = /MOVE Self (\d+) spaces/i.exec(description);
       return {
         type: 'MOVE',
         value: match ? parseInt(match[1]) : 1,
@@ -680,8 +679,8 @@ export class EffectResolver {
     }
     
     if (description.includes('GAIN') && description.includes('Armor')) {
-      const match = description.match(/GAIN (\d+) Armor/i);
-      let armorEffect: EffectStep = {
+      const match = /GAIN (\d+) Armor/i.exec(description);
+      const armorEffect: EffectStep = {
         type: 'GAIN_ARMOR',
         value: match ? parseInt(match[1]) : 1,
         target: 'SELF'
@@ -689,7 +688,7 @@ export class EffectResolver {
       
       // Check for on-break effects
       if (description.includes('deals') && description.includes('DAMAGE back')) {
-        const damageMatch = description.match(/deals (\d+) DAMAGE back/i);
+        const damageMatch = /deals (\d+) DAMAGE back/i.exec(description);
         armorEffect.modifiers = {
           onBreak: {
             type: 'DEAL_DAMAGE',
@@ -703,7 +702,7 @@ export class EffectResolver {
     }
     
     if (description.includes('SHOVE')) {
-      const match = description.match(/SHOVE (\d+)/i);
+      const match = /SHOVE (\d+)/i.exec(description);
       return {
         type: 'SHOVE',
         value: match ? parseInt(match[1]) : 1,
@@ -743,7 +742,7 @@ export class EffectResolver {
   /**
    * DESTROY implementation (destroy barriers)
    */
-  private async executeDestroy(step: EffectStep, gameState: GameState, playerId: string, logs: string[]): Promise<void> {
+  private async executeDestroy(_step: EffectStep, gameState: GameState, _playerId: string, logs: string[]): Promise<void> {
     // For now, this destroys all barriers on the field
     // Could be enhanced to target specific barriers
     const barriersDestroyed = gameState.board.barrier_tokens.length;
@@ -766,7 +765,7 @@ export class EffectResolver {
   /**
    * Process triggered effects (armor breaks, barrier destroys, status checks)
    */
-  private async processTriggeredEffects(gameState: GameState, triggeringStep: EffectStep, playerId: string, logs: string[]): Promise<void> {
+  private async processTriggeredEffects(_gameState: GameState, triggeringStep: EffectStep, _playerId: string, _logs: string[]): Promise<void> {
     // Check for barrier destruction
     if (triggeringStep.type === 'DEAL_DAMAGE') {
       // Barriers can be destroyed by damage (simplified implementation)

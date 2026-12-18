@@ -5,7 +5,15 @@ import { useAuth } from "../../contexts/AuthContext";
 import { supabase } from '../../services/supabase';
 
 
-const ProfileModal = ({ onClose, currentAvatar, currentUsername, onAvatarChange, onUsernameChange }) => {
+interface ProfileModalProps {
+  onClose: () => void;
+  currentAvatar?: string;
+  currentUsername?: string;
+  onAvatarChange: (avatarId: string) => void | Promise<void>;
+  onUsernameChange?: (username: string) => void;
+}
+
+const ProfileModal = ({ onClose, currentAvatar, currentUsername, onAvatarChange, onUsernameChange }: ProfileModalProps) => {
 
   const [showAvatarModal, setShowAvatarModal] = useState(false);
   const [newUsername, setNewUsername] = useState("");
@@ -72,6 +80,10 @@ const ProfileModal = ({ onClose, currentAvatar, currentUsername, onAvatarChange,
                 setUsernameError("Usernames cannot contain spaces.");
                 return;
               }
+              if (!session) {
+                setUsernameError("You need to be signed in to change your username.");
+                return;
+              }
               setIsUpdating(true);
               // Check for duplicate username
               const { data: existingUser, error: fetchError } = await userService.getUserByUsername(newUsername);
@@ -114,7 +126,7 @@ const ProfileModal = ({ onClose, currentAvatar, currentUsername, onAvatarChange,
           <AvatarSelectModal
             onClose={() => setShowAvatarModal(false)}
             onSelect={avatar => {
-              onAvatarChange(avatar);
+              void onAvatarChange(avatar);
               setShowAvatarModal(false);
             }}
           />

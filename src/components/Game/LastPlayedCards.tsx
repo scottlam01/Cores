@@ -1,6 +1,6 @@
 import React from 'react';
 import LastPlayedCard from './LastPlayedCard';
-import type { GameState, Card } from '../../types/database';
+import type { GameState } from '../../types/database';
 
 interface LastPlayedCardsProps {
   gameState: GameState;

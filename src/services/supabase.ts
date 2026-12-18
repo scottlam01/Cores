@@ -12,7 +12,7 @@ import type {
 
 // Initialize Supabase client
 const supabaseURL = import.meta.env.VITE_SUPABASE_URL || "https://ucmbotytmulpufqsawir.supabase.co";
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string;
+const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
 if (!supabaseAnonKey) {
   throw new Error('Missing VITE_SUPABASE_ANON_KEY environment variable');

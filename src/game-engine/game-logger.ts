@@ -13,9 +13,9 @@ export interface LogEntry {
 
 export class GameLogger {
   private logs: LogEntry[] = [];
-  private enabled: boolean = true;
+  private enabled = true;
   
-  constructor(enabled: boolean = true) {
+  constructor(enabled = true) {
     this.enabled = enabled;
   }
   

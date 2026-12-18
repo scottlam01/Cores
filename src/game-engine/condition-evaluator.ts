@@ -22,7 +22,7 @@ export class ConditionEvaluator {
     }
     
     if (this.matchesPattern(normalizedCondition, 'if opponent hp ≤ (\\d+)')) {
-      const match = normalizedCondition.match(/if opponent hp ≤ (\d+)/i);
+      const match = /if opponent hp ≤ (\d+)/i.exec(normalizedCondition);
       const threshold = match ? parseInt(match[1]) : 10;
       return this.checkOpponentHPThreshold(gameState, context.playerId, threshold);
     }
@@ -32,7 +32,7 @@ export class ConditionEvaluator {
     }
     
     if (this.matchesPattern(normalizedCondition, 'if opponent is (\\d+) or more spaces away')) {
-      const match = normalizedCondition.match(/if opponent is (\d+) or more spaces away/i);
+      const match = /if opponent is (\d+) or more spaces away/i.exec(normalizedCondition);
       const distance = match ? parseInt(match[1]) : 3;
       return this.checkMinimumDistance(gameState, context.playerId, distance);
     }
@@ -48,7 +48,7 @@ export class ConditionEvaluator {
     }
     
     if (this.matchesPattern(normalizedCondition, 'if (\\d+) or more spaces away from you')) {
-      const match = normalizedCondition.match(/if (\d+) or more spaces away from you/i);
+      const match = /if (\d+) or more spaces away from you/i.exec(normalizedCondition);
       const distance = match ? parseInt(match[1]) : 3;
       return this.checkMinimumDistance(gameState, context.playerId, distance);
     }

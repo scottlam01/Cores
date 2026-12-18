@@ -109,7 +109,7 @@ export class TurnManager {
   /**
    * Process a card play - increment actions used
    */
-  processCardPlay(gameState: GameState, cardHasExtraPlay: boolean = false): GameState {
+  processCardPlay(gameState: GameState, _cardHasExtraPlay = false): GameState {
     // A player may play further cards on that turn until actions_used >= action_limit
     const newGameState = { ...gameState };
     newGameState.actions_used += 1;
@@ -142,7 +142,7 @@ export class TurnManager {
   /**
    * Force end turn (for timeout or forfeit)
    */
-  forceEndTurn(gameState: GameState, reason: string = 'forced'): GameState {
+  forceEndTurn(gameState: GameState, reason = 'forced'): GameState {
     console.log(`Force ending turn: ${reason}`);
     return this.endTurn(gameState);
   }

@@ -88,10 +88,10 @@ export function useMatchManagement({ userId }: UseMatchManagementProps): UseMatc
 
   useEffect(() => {
     if (userId) {
-      fetchMatches();
+      void fetchMatches();
       
       // Set up periodic refresh for matches
-      const interval = setInterval(fetchMatches, 5000);
+      const interval = setInterval(() => { void fetchMatches(); }, 5000);
       return () => clearInterval(interval);
     }
   }, [userId, fetchMatches]);

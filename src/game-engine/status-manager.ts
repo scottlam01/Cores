@@ -1,7 +1,6 @@
 // Status Manager - Enhanced status system for game engine rework
 import type { 
   GameState, 
-  PlayerState, 
   Status, 
   StatusTemplate,
   EffectStep 
@@ -34,7 +33,7 @@ export const STATUS_TEMPLATES: Record<string, StatusTemplate> = {
     defaultDuration: 1,
     params: { value: 1 },
     description: 'Next card deals additional damage',
-    onApply: (gameState: GameState, targetId: string, params: any): void => {
+    onApply: (gameState: GameState, _targetId: string, params: any): void => {
       // Add damage modifier to pending modifiers
       const modifier: EffectStep = {
         type: 'DEAL_DAMAGE',
@@ -50,7 +49,7 @@ export const STATUS_TEMPLATES: Record<string, StatusTemplate> = {
     defaultDuration: 1,
     params: { value: 2 },
     description: 'Next card heals additional HP',
-    onApply: (gameState: GameState, targetId: string, params: any): void => {
+    onApply: (gameState: GameState, _targetId: string, params: any): void => {
       // Add heal modifier to pending modifiers
       const modifier: EffectStep = {
         type: 'HEAL',

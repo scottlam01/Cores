@@ -3,8 +3,6 @@
 import { useState, useEffect } from 'react';
 import { userService } from '../services/supabase';
 import { supabase } from '../services/supabase';
-import { cardService } from '../services/supabase';
-import { gameService } from '../services/game-service';
 import { useAuth } from "../contexts/AuthContext";
 import { useNavigate } from "react-router";
 
@@ -28,9 +26,6 @@ import userBannerLeft from '@/assets/banners_and_titles/left_side_player_stats_h
 
 
 const Home = () => {
-    const [connectionStatus, setConnectionStatus] = useState<string>('Checking...');
-    const [cardCount, setCardCount] = useState<number>(0);
-
     const [showDeckModal, setShowDeckModal] = useState(false);
     const [showUserMenu, setShowUserMenu] = useState(false);
     const [showProfileModal, setShowProfileModal] = useState(false);
@@ -51,7 +46,7 @@ const Home = () => {
     // Redirect to login if session is null (user signed out)
     useEffect(() => {
         if (session === null) {
-            navigate("/");
+            void navigate("/");
         }
     }, [session, navigate]);
 
@@ -65,70 +60,6 @@ const Home = () => {
       }
     };
 
-
-    useEffect(() => {
-        const testSupabaseConnectionUseEffect = async () => {
-          await testSupabaseConnection();
-        }
-        
-        testSupabaseConnectionUseEffect().catch((error) => {
-          console.error('Failed to connect to Supabase:', error);
-        });
-    }, []);
-
-    const testSupabaseConnection = async () => {
-        try {
-            // Test basic connection
-            const { data, error } = await supabase.from('cards').select('count', { count: 'exact' });
-            
-            if (error) {
-                setConnectionStatus(`Error: ${error.message}`);
-                return;
-            }
-
-            setConnectionStatus('Connected to Supabase');
-            
-            // Test card service
-            const { data: cards, error: cardsError } = await cardService.getAllCards();
-            if (cardsError) {
-                console.error('Cards error:', cardsError);
-            } else {
-                setCardCount(cards?.length || 0);
-            }
-            
-        } catch (error) {
-            setConnectionStatus(`Connection failed: ${error}`);
-        }
-    };
-
-    const handleTestMatch = async () => {
-      if (!session?.user?.id) {
-          alert('Please log in to create a test match');
-          return;
-      }
-
-      try {
-          // Create a test match with just the current player
-          const result = await gameService.createMatch(session.user.id, 'FIRE');
-          
-          if (result.success && result.match) {
-              // Initialize the game immediately with a mock player 2
-              const initResult = await gameService.initializeGame(result.match);
-              
-              if (initResult.success) {
-                  // Navigate to the battleground with the new match ID
-                  navigate(`/battleground/${result.match.id}`);
-              } else {
-                  alert('Failed to initialize test match: ' + (initResult.error || 'Unknown error'));
-              }
-          } else {
-              alert('Failed to create test match: ' + (result.error || 'Unknown error'));
-          }
-      } catch (error) {
-          console.error('Error creating test match:', error);
-          alert('Failed to create test match');
-      }
-  };
 
     const handleTutorial = async () => {
       await navigate(`/tutorial`);
@@ -297,7 +228,7 @@ const Home = () => {
             currentAvatar={userProfile?.avatar ? avatarMap[userProfile.avatar] : undefined}
             currentUsername={userProfile?.username}
             onAvatarChange={handleAvatarChange}
-            onUsernameChange={() => {}}
+            onUsernameChange={() => undefined}
           />
         )}
         {showStatsModal && (

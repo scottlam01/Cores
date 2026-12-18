@@ -1,7 +1,7 @@
 import { useEffect, useCallback, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useMatchManagement } from '../../hooks';
-import { MATCH_STATUS, ELEMENTS, REFRESH_INTERVAL } from '../../constants/game';
+import { MATCH_STATUS, REFRESH_INTERVAL } from '../../constants/game';
 import { formatLogTimestamp } from '../../utils/game-helpers';
 import type { Element } from '../../types/database';
 import { supabase } from '@/services/supabase';
@@ -41,11 +41,15 @@ import shadowIcon from '../../assets/icons/shadow_core_icon.png';
 
 interface User {
   id: string;
-  username: string;
-  email: string;
+  username?: string;
+  email?: string;
 }
 
-export function GameLobby({ currentUser }) {
+interface GameLobbyProps {
+  currentUser: User | null;
+}
+
+export function GameLobby({ currentUser }: GameLobbyProps) {
   const navigate = useNavigate();
   const [selectedElement, setSelectedElement] = useState<Element>('WATER');
   const [joiningElement, setJoiningElement] = useState<Element>('EARTH');
@@ -104,7 +108,7 @@ export function GameLobby({ currentUser }) {
   const handleJoinMatch = useCallback(async (matchId: string) => {
     const result = await joinMatchHook(matchId, joiningElement);
     if (result?.success) {
-      navigate(`/battleground/${matchId}`);
+      void navigate(`/battleground/${matchId}`);
     }
     setShowJoinModal(null);
   }, [joinMatchHook, navigate, joiningElement]);
@@ -117,16 +121,16 @@ export function GameLobby({ currentUser }) {
   if (error) {
     alert('Failed to delete match: ' + error.message);
   } else {
-    refreshMatches();
+    void refreshMatches();
   }
 };
 
   useEffect(() => {
     if (currentUser) {
-      refreshMatches();
+      void refreshMatches();
       
       // Set up periodic refresh for matches
-      const interval = setInterval(refreshMatches, REFRESH_INTERVAL);
+      const interval = setInterval(() => { void refreshMatches(); }, REFRESH_INTERVAL);
       return () => clearInterval(interval);
     }
   }, [currentUser, refreshMatches]);
@@ -149,14 +153,14 @@ export function GameLobby({ currentUser }) {
           const updated = payload.new;
           // If player2_id is set, navigate to the battleground
           if (updated.player2_id) {
-            navigate(`/battleground/${hostMatchId}`);
+            void navigate(`/battleground/${hostMatchId}`);
           }
         }
       )
       .subscribe();
     // Cleanup on unmount or when hostMatchId changes
     return () => {
-      supabase.removeChannel(channel);
+      void supabase.removeChannel(channel);
     };
   }, [hostMatchId, navigate]);
 
@@ -228,14 +232,6 @@ export function GameLobby({ currentUser }) {
 
   const renderElementSelector = () => {
     const elements: Element[] = ['FIRE', 'WATER', 'AIR', 'EARTH', 'SHADOW', 'LIGHTNING'];
-    const elementColors = {
-      FIRE: 'bg-red-600 hover:bg-red-700',
-      WATER: 'bg-blue-600 hover:bg-blue-700',
-      AIR: 'bg-gray-400 hover:bg-gray-500',
-      EARTH: 'bg-yellow-700 hover:bg-yellow-800',
-      SHADOW: 'bg-purple-600 hover:bg-purple-700',
-      LIGHTNING: 'bg-yellow-400 hover:bg-yellow-500'
-    };
 
     return (
       (
@@ -350,7 +346,7 @@ export function GameLobby({ currentUser }) {
             }}
             onSignOut={async () => {
               await signOut();
-              navigate('/');
+              void navigate('/');
             }}
           />
         </div>
@@ -386,7 +382,7 @@ export function GameLobby({ currentUser }) {
               setSession(data.session);
             }
           }}
-          onUsernameChange={() => {}}
+          onUsernameChange={() => undefined}
         />
       )}
 

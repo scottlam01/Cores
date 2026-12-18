@@ -1,5 +1,5 @@
 // Card Data Parser - Converts Cards.md to new effect_steps format
-import type { Card, EffectStep } from '../types/effect-system';
+import type { EffectStep } from '../types/effect-system';
 
 interface ParsedCard {
   id: number;
@@ -40,7 +40,7 @@ export class CardDataParser {
     
     for (const line of lines) {
       // Check for element headers like "**Fire" or "**Water"
-      const elementMatch = line.match(/\*\*(\w+)/);
+      const elementMatch = /\*\*(\w+)/.exec(line);
       if (elementMatch) {
         if (currentSection) {
           sections.push(currentSection);
@@ -53,7 +53,7 @@ export class CardDataParser {
       }
       
       // Parse card rows (format: | # | Card Name | Effect |)
-      const cardRowMatch = line.match(/\|\s*(\d+)\s*\|\s*\*\*([^*]+)\*\*\s*\|\s*(.+?)\s*\|/);
+      const cardRowMatch = /\|\s*(\d+)\s*\|\s*\*\*([^*]+)\*\*\s*\|\s*(.+?)\s*\|/.exec(line);
       if (cardRowMatch && currentSection) {
         currentSection.rows.push({
           number: parseInt(cardRowMatch[1]),
@@ -142,7 +142,7 @@ export class CardDataParser {
   /**
    * Parse individual effect clause
    */
-  private parseEffectClause(clause: string, order: number): EffectStep | null {
+  private parseEffectClause(clause: string, _order: number): EffectStep | null {
     // Extract condition (if any)
     const condition = this.extractCondition(clause);
     const baseClause = this.removeCondition(clause);
@@ -181,7 +181,7 @@ export class CardDataParser {
    */
   private parseSignatureEffect(description: string): EffectStep {
     // Extract the signature description
-    const signatureMatch = description.match(/SIGNATURE:\s*(.+)/i);
+    const signatureMatch = /SIGNATURE:\s*(.+)/i.exec(description);
     const signatureDesc = signatureMatch ? signatureMatch[1] : description;
     
     return {
@@ -196,11 +196,11 @@ export class CardDataParser {
    * Parse DEAL DAMAGE effects
    */
   private parseDealDamageEffect(clause: string, condition: string | null): EffectStep {
-    const damageMatch = clause.match(/DEAL (\d+) DAMAGE/i);
-    const targetMatch = clause.match(/to (Opponent|Self|both)/i);
+    const damageMatch = /DEAL (\d+) DAMAGE/i.exec(clause);
+    const targetMatch = /to (Opponent|Self|both)/i.exec(clause);
     
     // Handle additional damage conditions like "DEAL 3 additional DAMAGE"
-    const additionalMatch = clause.match(/DEAL (\d+) additional DAMAGE/i);
+    const additionalMatch = /DEAL (\d+) additional DAMAGE/i.exec(clause);
     
     return {
       type: 'DEAL_DAMAGE',
@@ -215,8 +215,8 @@ export class CardDataParser {
    * Parse HEAL effects
    */
   private parseHealEffect(clause: string, condition: string | null): EffectStep {
-    const healMatch = clause.match(/HEAL (\d+) HP/i);
-    const targetMatch = clause.match(/to (Self|Opponent)/i);
+    const healMatch = /HEAL (\d+) HP/i.exec(clause);
+    const targetMatch = /to (Self|Opponent)/i.exec(clause);
     
     return {
       type: 'HEAL',
@@ -230,9 +230,9 @@ export class CardDataParser {
    * Parse MOVE effects
    */
   private parseMoveEffect(clause: string, condition: string | null): EffectStep {
-    const spacesMatch = clause.match(/(\d+) space/i);
-    const directionMatch = clause.match(/(Towards|Away from) Opponent/i);
-    const targetMatch = clause.match(/MOVE (Self|Opponent|Self and Opponent)/i);
+    const spacesMatch = /(\d+) space/i.exec(clause);
+    const directionMatch = /(Towards|Away from) Opponent/i.exec(clause);
+    const targetMatch = /MOVE (Self|Opponent|Self and Opponent)/i.exec(clause);
     
     let direction = 'TOWARDS_OPPONENT';
     
@@ -263,7 +263,7 @@ export class CardDataParser {
    * Parse SHOVE effects
    */
   private parseShoveEffect(clause: string, condition: string | null): EffectStep {
-    const spacesMatch = clause.match(/SHOVE (\d+)/i);
+    const spacesMatch = /SHOVE (\d+)/i.exec(clause);
     
     return {
       type: 'SHOVE',
@@ -277,7 +277,7 @@ export class CardDataParser {
    * Parse DRAW effects
    */
   private parseDrawEffect(clause: string, condition: string | null): EffectStep {
-    const cardsMatch = clause.match(/DRAW (\d+)/i);
+    const cardsMatch = /DRAW (\d+)/i.exec(clause);
     
     return {
       type: 'DRAW',
@@ -291,7 +291,7 @@ export class CardDataParser {
    * Parse DISCARD effects
    */
   private parseDiscardEffect(clause: string, condition: string | null): EffectStep {
-    const cardsMatch = clause.match(/DISCARD (\d+)/i);
+    const cardsMatch = /DISCARD (\d+)/i.exec(clause);
     
     return {
       type: 'DISCARD',
@@ -305,12 +305,12 @@ export class CardDataParser {
    * Parse GAIN ARMOR effects
    */
   private parseGainArmorEffect(clause: string, condition: string | null): EffectStep {
-    const armorMatch = clause.match(/GAIN (\d+) Armor/i);
+    const armorMatch = /GAIN (\d+) Armor/i.exec(clause);
     
     // Check for on-break effects
     let onBreakEffect = null;
     if (clause.includes('deals') && clause.includes('DAMAGE back')) {
-      const damageMatch = clause.match(/deals (\d+) DAMAGE back/i);
+      const damageMatch = /deals (\d+) DAMAGE back/i.exec(clause);
       onBreakEffect = {
         type: 'DEAL_DAMAGE',
         value: damageMatch ? parseInt(damageMatch[1]) : 1,
@@ -330,7 +330,7 @@ export class CardDataParser {
   /**
    * Parse PLACE BARRIER effects
    */
-  private parsePlaceBarrierEffect(clause: string, condition: string | null): EffectStep {
+  private parsePlaceBarrierEffect(_clause: string, condition: string | null): EffectStep {
     return {
       type: 'PLACE_BARRIER',
       value: 1,
@@ -348,7 +348,7 @@ export class CardDataParser {
     
     if (clause.includes('Dampened')) {
       statusName = 'DAMPENED';
-      const durationMatch = clause.match(/for (\d+) turn/i);
+      const durationMatch = /for (\d+) turn/i.exec(clause);
       duration = durationMatch ? parseInt(durationMatch[1]) : 1;
     }
     
@@ -369,7 +369,7 @@ export class CardDataParser {
    * Parse LOSE HP effects
    */
   private parseLoseHPEffect(clause: string, condition: string | null): EffectStep {
-    const hpMatch = clause.match(/LOSE (\d+) HP/i);
+    const hpMatch = /LOSE (\d+) HP/i.exec(clause);
     
     return {
       type: 'DEAL_DAMAGE', // LOSE HP is essentially self-damage
@@ -382,7 +382,7 @@ export class CardDataParser {
   /**
    * Parse Destroy Barrier effects
    */
-  private parseDestroyBarrierEffect(clause: string, condition: string | null): EffectStep {
+  private parseDestroyBarrierEffect(_clause: string, condition: string | null): EffectStep {
     // This would be a custom effect type, but for now we'll handle it as a special modifier
     return {
       type: 'PLACE_BARRIER', // Placeholder - would need custom DESTROY_BARRIER type

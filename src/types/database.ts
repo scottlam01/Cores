@@ -283,12 +283,8 @@ export interface Database {
         Update: Partial<Omit<MatchHistory, 'id' | 'created_at'>>;
       };
     };
-    Views: {
-      [_ in never]: never;
-    };
-    Functions: {
-      [_ in never]: never;
-    };
+    Views: Record<never, never>;
+    Functions: Record<never, never>;
     Enums: {
       element_type: Element;
       match_status_type: MatchStatus;

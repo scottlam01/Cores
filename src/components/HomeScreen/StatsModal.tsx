@@ -4,7 +4,12 @@ import type { Match as SupabaseMatch } from "@/types/database";
 
 
 
-const StatsModal = ({ onClose, currentUser }) => {
+interface StatsModalProps {
+  onClose: () => void;
+  currentUser: { id: string; username?: string } | null;
+}
+
+const StatsModal = ({ onClose, currentUser }: StatsModalProps) => {
   const [stats, setStats] = useState<{
     mostUsedElement: string;
     winCount: number;
@@ -65,6 +70,7 @@ const StatsModal = ({ onClose, currentUser }) => {
 
   useEffect(() => {
     async function fetchStats() {
+      if (!currentUser) return;
       const { data: matches, error } = await matchService.getUserMatches(currentUser.id);
       if (error) {
         console.error("Failed to fetch match history", error);
@@ -77,7 +83,7 @@ const StatsModal = ({ onClose, currentUser }) => {
     }
 
     if (currentUser?.id) {
-      fetchStats();
+      void fetchStats();
     }
   }, [currentUser]);
 
@@ -96,7 +102,7 @@ const StatsModal = ({ onClose, currentUser }) => {
           >
             ×
           </button>
-          <h2 className="text-white text-center text-2xl mb-6">{currentUser.username} Stats</h2>
+          <h2 className="text-white text-center text-2xl mb-6">{currentUser?.username} Stats</h2>
 
           {!stats ? (
             <div className="text-center text-gray-400">Loading stats...</div>

@@ -109,7 +109,7 @@ export function useGameState({ matchId, currentUserId }: UseGameStateProps): Use
       }
     } catch (error) {
       console.error('Error executing action:', error);
-      addToLog(`Error: ${error}`);
+      addToLog(`Error: ${String(error)}`);
     } finally {
       setActionLoading(false);
     }
@@ -131,14 +131,14 @@ export function useGameState({ matchId, currentUserId }: UseGameStateProps): Use
       setMatch(matchDetails);
       
       if (matchDetails.game_state) {
-        setGameState(matchDetails.game_state as GameState);
+        setGameState(matchDetails.game_state);
         addToLog(`Match loaded: ${matchDetails.player1?.username} vs ${matchDetails.player2?.username || 'Waiting...'}`);
       } else {
         addToLog(`Waiting for game to start...`);
       }
     } catch (error) {
       console.error('Error loading match:', error);
-      addToLog(`Error loading match: ${error}`);
+      addToLog(`Error loading match: ${String(error)}`);
       setLoading(false);
     } finally {
       setLoading(false);
@@ -162,7 +162,7 @@ export function useGameState({ matchId, currentUserId }: UseGameStateProps): Use
   useEffect(() => {
     if (!matchId || !currentUserId) return;
 
-    initializeMatch();
+    void initializeMatch();
     setupRealtimeSubscription();
 
     return () => {

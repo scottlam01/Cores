@@ -2,7 +2,13 @@ import profileIcon from '../../assets/icons/profile.png';
 import settingsIcon from '../../assets/icons/settings.png';
 import logoutIcon from '../../assets/icons/logout.png';
 
-const UserMenu = ({ onProfileClick, onSignOut, onStatsClick }) => {
+interface UserMenuProps {
+  onProfileClick: () => void;
+  onSignOut: () => void | Promise<void>;
+  onStatsClick: () => void;
+}
+
+const UserMenu = ({ onProfileClick, onSignOut, onStatsClick }: UserMenuProps) => {
   return (
     <div className="absolute top-20 right-20 z-40 bg-[#0B111F] border-2 border-cyan-400 rounded-xl p-6 w-48 shadow-xl animate-slide-down">
       <ul className="text-white space-y-2">

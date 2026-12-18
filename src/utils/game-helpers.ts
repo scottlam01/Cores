@@ -84,7 +84,7 @@ export function getPositionDisplay(
   position: number,
   player1Position: number,
   player2Position: number,
-  tokens?: Array<{ position: number; type: string }>
+  tokens?: { position: number; type: string }[]
 ): string {
   if (position === player1Position) return 'P1';
   if (position === player2Position) return 'P2';

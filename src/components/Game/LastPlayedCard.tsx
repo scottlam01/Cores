@@ -7,7 +7,7 @@ interface LastPlayedCardProps {
   isCurrentUser: boolean;
 }
 
-const LastPlayedCard: React.FC<LastPlayedCardProps> = ({ card, playerName, isCurrentUser }) => {
+const LastPlayedCard: React.FC<LastPlayedCardProps> = ({ card, isCurrentUser }) => {
   if (!card) {
     return (
       <div className="flex flex-col items-center space-y-2">

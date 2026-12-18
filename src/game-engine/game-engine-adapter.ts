@@ -3,7 +3,6 @@ import { GameEngine as NewGameEngine } from './game-engine';
 import type { 
   GameState as OldGameState, 
   Card as OldCard, 
-  PlayerState as OldPlayerState,
   FieldToken,
   EffectLogEntry,
   TurnTimerState
@@ -14,6 +13,11 @@ import type {
   PlayerState as NewPlayerState 
 } from '../types/effect-system';
 import type { GameAction } from './types';
+
+// The new engine state does not declare lastPlayedCards, but the UI reads it,
+// so the adapter carries it alongside the engine state.
+type LastPlayedCards = NonNullable<OldGameState['lastPlayedCards']>;
+type NewGameStateWithLastPlayed = NewGameState & { lastPlayedCards?: LastPlayedCards };
 
 export class GameEngineAdapter {
   private newEngine: NewGameEngine;
@@ -54,7 +58,7 @@ export class GameEngineAdapter {
       let result;
 
       switch (action.type) {
-        case 'PLAY_CARD':
+        case 'PLAY_CARD': {
           const cardId = action.data?.cardId;
           if (!cardId) {
             return { success: false, gameState, logs: ['No card ID provided'] };
@@ -65,7 +69,7 @@ export class GameEngineAdapter {
           
           // Correctly identify which player is playing
           let player;
-          let playerKey;
+          let playerKey: 'player1' | 'player2';
           if (playerId === newGameState.player1.id) {
             player = newGameState.player1;
             playerKey = 'player1';
@@ -84,14 +88,18 @@ export class GameEngineAdapter {
           // Track the last played card if the play was successful and we found the card
           if (result && cardBeingPlayed) {
             // Always preserve existing lastPlayedCards from current game state, then add new card
-            const existingLastPlayed = (newGameState as any).lastPlayedCards || {};
-            result.lastPlayedCards = { ...existingLastPlayed };
-            result.lastPlayedCards[playerKey] = this.convertCardToOldFormat(cardBeingPlayed);
+            const existingLastPlayed: LastPlayedCards = (newGameState as NewGameStateWithLastPlayed).lastPlayedCards ?? {};
+            const updatedLastPlayed: LastPlayedCards = {
+              ...existingLastPlayed,
+              [playerKey]: this.convertCardToOldFormat(cardBeingPlayed),
+            };
+            (result as NewGameStateWithLastPlayed).lastPlayedCards = updatedLastPlayed;
             console.log('🎯 Tracked last played card:', playerKey, cardBeingPlayed.name, 'Player ID:', playerId);
             console.log('🎯 Existing cards:', existingLastPlayed);
-            console.log('🎯 Updated lastPlayedCards:', result.lastPlayedCards);
+            console.log('🎯 Updated lastPlayedCards:', updatedLastPlayed);
           }
           break;
+        }
 
         case 'END_TURN':
           result = this.newEngine.endTurn(newGameState);
@@ -106,7 +114,7 @@ export class GameEngineAdapter {
           const playerId = action.playerId;
         
           const newGS = this.convertToNewGameState(gameState);
-          const player = this.newEngine['getPlayer'](newGS, playerId);
+          const player = this.newEngine.getPlayer(newGS, playerId);
         
           if (!player) {
             return { success: false, gameState, logs: ['Player not found'] };
@@ -159,8 +167,7 @@ export class GameEngineAdapter {
         player = newGameState.player2;
       }
       // get card being played
-      let cardBeingPlayed;
-      cardBeingPlayed = player.hand.find(card => card.id === action.data?.cardId);
+      const cardBeingPlayed = player?.hand.find(card => card.id === action.data?.cardId);
 
       // --- Log PLAY_CARD action ---
       if (action.type === 'PLAY_CARD' && player && cardBeingPlayed) {
@@ -323,7 +330,7 @@ export class GameEngineAdapter {
             // Try to parse as JSON first
             try {
               modifiers = JSON.parse(effect.additional_data);
-            } catch (jsonError) {
+            } catch {
               // If JSON parsing fails, handle legacy text formats
               modifiers = this.parseLegacyAdditionalData(effect.additional_data);
             }

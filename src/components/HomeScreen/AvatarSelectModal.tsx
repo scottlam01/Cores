@@ -14,7 +14,12 @@ const avatars = [
   { id: "shadow", src: shadowIcon }
 ];
 
-const AvatarSelectModal = ({ onClose, onSelect }) => (
+interface AvatarSelectModalProps {
+  onClose: () => void;
+  onSelect: (avatarId: string) => void;
+}
+
+const AvatarSelectModal = ({ onClose, onSelect }: AvatarSelectModalProps) => (
   // Fullscreen overlay for the modal
   <div className="fixed inset-0 z-60 flex items-center justify-center pointer-events-auto" >
     <div

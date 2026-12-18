@@ -2,10 +2,9 @@ import React, { useState, useEffect, useCallback, useRef } from "react";
 import { useParams, useNavigate } from "react-router";
 import { useAuth } from "../contexts/AuthContext";
 import { useGameState } from "../hooks/useGameState";
-import { getPlayerStats, canPlayCard } from "../utils/game-helpers";
+import { getPlayerStats } from "../utils/game-helpers";
 import { TURN_DURATION, GAME_PHASE } from "../constants/game";
 import type { Card } from "../types/database";
-import { userService } from "../services/supabase";
 import LastPlayedCards from "../components/Game/LastPlayedCards";
 
 // Assets
@@ -47,16 +46,12 @@ const Battleground = () => {
   const currentUser = session?.user;
   const [timeLeft, setTimeLeft] = useState(TURN_DURATION);
   const [isLogOpen, setIsLogOpen] = useState(true);
-  const [endGameCountdown, setEndGameCountdown] = useState<number | null>(null);
   const endGameTriggeredRef = useRef(false);
   const [showHurryUp, setShowHurryUp] = useState(false);
   const [showOptionalDiscardPrompt, setShowOptionalDiscardPrompt] = useState(false);
-  const [hasMadeDiscardDecisionByPlayerId, setHasMadeDiscardDecisionByPlayerId] = useState<{ [playerId: string]: boolean }>({});
+  const [hasMadeDiscardDecisionByPlayerId, setHasMadeDiscardDecisionByPlayerId] = useState<Record<string, boolean>>({});
   const [isDiscarding, setIsDiscarding] = useState(false);
-  const [isDiscardAnimating, setIsDiscardAnimating] = useState(false);
-  const hasPromptedDiscardRef = useRef<{ [playerId: string]: boolean }>({});
-  const [currentPlayerAvatarKey, setCurrentPlayerAvatarKey] = useState<string | null>(null);
-  const [opponentAvatarKey, setOpponentAvatarKey] = useState<string | null>(null);
+  const hasPromptedDiscardRef = useRef<Record<string, boolean>>({});
   const logEndRef = useRef<HTMLDivElement | null>(null);
 
   // Ghost HP bars state (single declaration block)
@@ -75,9 +70,6 @@ const Battleground = () => {
 
  
   
-  const shoveTimeoutRef = useRef<number | null>(null);
-  const [youShovedTick, setYouShovedTick] = useState(0);
-  const [opponentShovedTick, setOpponentShovedTick] = useState(0);
   
  // Shove animation flags (boolean toggles ensure className changes to re-trigger CSS)
  const [youShakeArm, setYouShakeArm] = useState(false);
@@ -85,7 +77,6 @@ const Battleground = () => {
  
  // Get game state using the correct API
  const {
-   match,
    gameState,
    gameLog,
    selectedCard,
@@ -99,8 +90,6 @@ const Battleground = () => {
    currentUserId: currentUser?.id || ''
  });
 
-  // avatarMap removed; only show HP and stats on battlefield
-  const avatarMap: Record<string, string> = {};
 
   // auto scroll log
   useEffect(() => {
@@ -147,7 +136,7 @@ const Battleground = () => {
           if (prev <= 1) {
             clearInterval(interval);
             setOpponentForfeitVisible(false);
-            navigate('/lobby');
+            void navigate('/lobby');
             return 0;
           }
           return prev - 1;
@@ -269,7 +258,7 @@ useEffect(() => {
                    last.data.effect === 'shove' ||
                    (typeof last.data.effect === 'string' && last.data.effect.toLowerCase().includes('shove')) ||
                    (last.data.cardEffect && (last.data.cardEffect === 'SHOVE' || last.data.cardEffect === 'shove')) ||
-                   (last.data.effects && Array.isArray(last.data.effects) && last.data.effects.some(effect =>
+                   (last.data.effects && Array.isArray(last.data.effects) && last.data.effects.some((effect: unknown) =>
                      typeof effect === 'string' && effect.toLowerCase().includes('shove')));
    
    console.log('Is shove effect?', isShove, 'Effect data:', last.data.effect);
@@ -334,8 +323,6 @@ useEffect(() => {
    });
  }, [gameLog, gameState, currentUser]);
  
- // avatar fetching removed; do not render battlefield avatars
- useEffect(() => {}, []);
 
   // Sequential deal-in animation for newly added cards
   const prevHandRef = useRef<number[]>([]);
@@ -389,18 +376,6 @@ useEffect(() => {
 
     return () => clearInterval(timer);
   }, [isMyTimedTurn]);
-
-  // Handle card play
-  const handleCardPlay = useCallback(async (cardId: number) => {
-    if (!gameState || !currentUser || !canPlayCard(gameState, currentUser?.id)) return;
-    
-    await executeAction({
-      type: 'PLAY_CARD',
-      matchId: matchId!,
-      playerId: currentUser.id,
-      data: { cardId }
-    });
-  }, [gameState, currentUser, matchId, executeAction]);
 
   // Handle Discard
   const handleCardDiscard = useCallback(async (cardId: number) => {
@@ -515,8 +490,10 @@ useEffect(() => {
     SHADOW: shadowRight
   };
   
-  const getPlayerAvatarLeft = (player) => avatarLeftMap[player.deck[0].element];
-  const getPlayerAvatarRight = (player) => avatarRightMap[player.deck[0].element];
+  type AvatarElement = keyof typeof avatarLeftMap;
+  interface PlayerWithDeck { deck: { element: string }[] }
+  const getPlayerAvatarLeft = (player: PlayerWithDeck) => avatarLeftMap[player.deck[0].element as AvatarElement];
+  const getPlayerAvatarRight = (player: PlayerWithDeck) => avatarRightMap[player.deck[0].element as AvatarElement];
 
   // No game state
   if (!gameState || !currentUser) {
@@ -545,7 +522,7 @@ useEffect(() => {
     endGameTriggeredRef.current = true;
   
     setTimeout(() => {
-      handleEndGame();
+      void handleEndGame();
     }, 5000);
   }
 
@@ -981,7 +958,7 @@ useEffect(() => {
         <div className="card-hand relative flex justify-center gap-3">
           {currentPlayer.hand.map((card: Card, idx: number) => {
             const isSelected = (selectedCard as any)?.handIdx === idx;
-            const isHidden = (ui && ui.hiddenCardIds ? ui.hiddenCardIds.has(card.id) : false);
+            const isHidden = (ui?.hiddenCardIds ? ui.hiddenCardIds.has(card.id) : false);
             const selectedForDiscard = isDiscarding && isSelected;
             return (
               <div

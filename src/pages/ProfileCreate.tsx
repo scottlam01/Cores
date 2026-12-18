@@ -87,7 +87,7 @@ const ProfileCreate = () => {
     return;
   }
 
-  navigate("/home");
+  void navigate("/home");
 };
 
   return (

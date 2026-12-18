@@ -3,7 +3,7 @@ import earthIcon from '../../assets/icons/earth_core_icon.png';
 import fireIcon from '../../assets/icons/fire_core_icon.png';
 import waterIcon from '../../assets/icons/water_core_icon.png';
 
-const SelectDeckModal = ({ onClose }) => {
+const SelectDeckModal = ({ onClose }: { onClose: () => void }) => {
   const decks = [
     { id: 'air', icon: airIcon },
     { id: 'earth', icon: earthIcon },

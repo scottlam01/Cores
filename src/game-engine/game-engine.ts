@@ -1,5 +1,5 @@
 // Main Game Engine - Integrates all new systems
-import type { GameState, Card, PlayerState, EffectStep } from '../types/effect-system';
+import type { GameState, Card, PlayerState } from '../types/effect-system';
 import { StatusManager } from './status-manager';
 import { ConditionEvaluator } from './condition-evaluator';
 import { EffectResolver } from './effect-resolver';
@@ -14,7 +14,7 @@ export class GameEngine {
   private turnManager: TurnManager;
   private logger: GameLogger;
   
-  constructor(enableLogging: boolean = true) {
+  constructor(enableLogging = true) {
     this.statusManager = new StatusManager();
     this.conditionEvaluator = new ConditionEvaluator();
     this.logger = new GameLogger(enableLogging);
@@ -299,7 +299,7 @@ export class GameEngine {
   /**
    * Get player by ID
    */
-  private getPlayer(gameState: GameState, playerId: string): PlayerState | null {
+  getPlayer(gameState: GameState, playerId: string): PlayerState | null {
     if (gameState.player1.id === playerId) return gameState.player1;
     if (gameState.player2.id === playerId) return gameState.player2;
     return null;

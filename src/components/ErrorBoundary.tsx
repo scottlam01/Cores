@@ -55,7 +55,7 @@ export class ErrorBoundary extends Component<Props, State> {
                 <summary className="cursor-pointer font-semibold mb-2">Error Details</summary>
                 <pre className="text-sm overflow-auto text-red-400">
                   {this.state.error.toString()}
-                  {this.state.errorInfo && this.state.errorInfo.componentStack}
+                  {this.state.errorInfo?.componentStack}
                 </pre>
               </details>
             )}

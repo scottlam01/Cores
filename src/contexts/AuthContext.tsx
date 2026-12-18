@@ -40,12 +40,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       setUserProfile(null);
     }
   };
-  fetchProfile();
+  void fetchProfile();
 }, [session]);
 
   // On mount, get the current session and subscribe to auth state changes
   useEffect(() => {
-    supabase.auth.getSession().then(({ data: { session } }) => {
+    void supabase.auth.getSession().then(({ data: { session } }) => {
       setSession(session);
     });
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {

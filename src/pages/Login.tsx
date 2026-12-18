@@ -40,18 +40,18 @@ const Login = () => {
       }
     };
 
-    if (session) checkIfFirstTime();
+    if (session) void checkIfFirstTime();
   }, [session]);
 
 
   // Redirect to profile creation if first time user
   useEffect(() => {
     if (isFirstTimeUser === true) {
-      navigate("/profileCreate");
+      void navigate("/profileCreate");
     }
     // Redirect to home if not first time user
     else if (isFirstTimeUser === false) {
-      navigate("/home");
+      void navigate("/home");
     }
   }, [isFirstTimeUser, navigate]);
 

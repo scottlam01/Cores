@@ -26,7 +26,7 @@ export class CardPopulator {
   /**
    * Main method to populate cards from Cards.md file
    */
-  async populateFromCardsMarkdown(filePath: string = './Cards.md'): Promise<PopulateResult> {
+  async populateFromCardsMarkdown(filePath = './Cards.md'): Promise<PopulateResult> {
     const result: PopulateResult = {
       success: false,
       cardsProcessed: 0,
@@ -433,7 +433,7 @@ if (require.main === module) {
     }
   }
   
-  main();
+  void main();
 }
 
 // Export for CLI usage
