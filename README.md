@@ -1,16 +1,16 @@
 # Cores
 
-Cores is a two-player elemental card battler that runs in the browser. Each player picks an element (Fire, Water, Earth or Air), draws from a 15-card deck, and tries to win by bringing the other player's HP to 0 or pushing them off their end of the battlefield. Matches are played live against another person or against a built-in bot.
+Cores is a two-player elemental card battler that runs in the browser. Each player picks an element (Fire, Water, Earth or Air), draws from a 15-card deck, and tries to win by bringing the other player's HP to 0 or pushing them off their end of the battlefield. You can play live against another person or against a built-in bot.
 
 It started as a 2025 university capstone built by a team of students. This repository is my continuation of it: I moved it onto my own accounts, rebuilt the database, fixed the game engine's long-standing bugs, and added tests and a solo mode.
 
 ## What's in it
 
-- **Live multiplayer.** Players create or join a match from the lobby. Moves sync through Supabase Realtime.
-- **Bot opponent.** "Play vs Bot" starts a match against CoreBot, which plays random legal cards. Useful for solo play and for testing.
-- **Data-driven card effects.** All 60 cards and their 101 effects live in the database. The engine reads each effect (damage, armor, movement, shove, status, draw, signature bonus and so on) and resolves it in order, so new cards don't need new code.
-- **Status effects that last.** Effects like Dampened or Rooted carry across turns and wear off on schedule.
-- **Google sign-in** through Supabase Auth.
+- Live multiplayer: create or join a match from the lobby, and moves sync through Supabase Realtime.
+- A bot opponent: "Play vs Bot" starts a match against CoreBot, which plays random legal cards. You can play solo or test changes without a second account.
+- Cards defined as data: all 60 cards and their 101 effects live in the database. The engine reads each effect (damage, armor, movement, shove, status, draw, signature bonus) and runs them in order, so adding a card doesn't need new code.
+- Statuses that last: Dampened and the other statuses carry across turns and wear off when their time is up.
+- Google sign-in through Supabase Auth.
 
 ## Tech stack
 
@@ -25,17 +25,17 @@ It started as a 2025 university capstone built by a team of students. This repos
 
 You need Node.js 18 or newer and a free Supabase project.
 
-1. **Install packages.**
+1. Install packages.
    ```bash
    npm install
    ```
-2. **Set up the database.** In the Supabase dashboard, open the SQL Editor, paste in `supabase/cores-setup.sql` and run it. It creates the tables, security rules, functions, the bot account and all 60 cards in one go. To start over, run `supabase/cores-reset.sql` first.
-3. **Turn on Google sign-in.**
+2. Set up the database. In the Supabase dashboard, open the SQL Editor, paste in `supabase/cores-setup.sql` and run it. It creates the tables, security rules, functions, the bot account and all 60 cards. To start over, run `supabase/cores-reset.sql` first.
+3. Turn on Google sign-in.
    - In Google Cloud Console, create an OAuth client of type "Web application". Add `https://<your-project-ref>.supabase.co/auth/v1/callback` as a redirect URI and `http://localhost:3000` as a JavaScript origin.
    - In Supabase, go to Authentication > Providers > Google and paste in the client ID and secret.
    - In Authentication > URL Configuration, set the Site URL to `http://localhost:3000`.
-4. **Add your keys.** Copy `.env.example` to `.env` and fill in your Supabase project URL and anon key (Project Settings > API). `.env` is git-ignored. Never commit it.
-5. **Start the app.**
+4. Add your keys. Copy `.env.example` to `.env` and fill in your Supabase project URL and anon key (Project Settings > API). `.env` is git-ignored. Never commit it.
+5. Start the app.
    ```bash
    npm run dev
    ```
@@ -79,16 +79,16 @@ The engine has two state formats. The database and UI use an older shape, and th
 
 `npm test` runs three groups of tests:
 
-- **Engine tests** cover turns, damage, armor, movement and win conditions.
-- **Adapter tests** check that statuses, armor and signature bonuses survive being saved and loaded, plus the mulligan rules.
-- **Real-card tests** load the actual card list from `supabase/cores-setup.sql`, play every card, and check known combos with fixed hands (for example, Drench halving Stone Fist, and Root Down blocking Tremor). Because draws are random in real games, this is how card behaviour gets checked.
+- Engine tests cover turns, damage, armor, movement and win conditions.
+- Adapter tests check that statuses, armor and signature bonuses survive a save and reload, and that the mulligan rules hold.
+- Real-card tests load the card list from `supabase/cores-setup.sql`, play every card, and check known combos with fixed hands, such as Drench halving Stone Fist and Root Down blocking Tremor. Real games deal random hands, so these tests are the reliable way to check how each card behaves.
 
 ## Known limitations
 
-- **The browser is trusted.** Game logic runs on the client, so a determined player could edit their own match state. Fixing this means moving the engine to a Supabase Edge Function or database function. It's the main item on the roadmap.
-- **Shadow and Lightning** appear in the UI but don't have real decks yet. Their cards were lost from the original project and are being written fresh.
-- **A few card effects are incomplete.** Calm Waters' signature status does nothing yet, and Tidal Surge doesn't scale with hand size.
-- **Bot matches aren't recorded** in match history.
+- The game trusts the browser. Game logic runs on the player's machine, so a determined player could edit their own match state. Fixing this means moving the engine into a Supabase Edge Function or database function, and it's the biggest fix still to do.
+- Shadow and Lightning show up in the UI but don't have real decks yet. Their cards were lost from the original project, and I'm writing new ones.
+- A few card effects are unfinished. Calm Waters' signature status does nothing yet, and Tidal Surge doesn't scale with hand size.
+- Bot matches aren't saved to match history.
 
 ## More docs
 
