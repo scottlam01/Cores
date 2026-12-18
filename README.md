@@ -12,7 +12,7 @@
   <img alt="TypeScript strict" src="https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white">
   <img alt="Supabase" src="https://img.shields.io/badge/Supabase-Postgres%20%2B%20Realtime-3FCF8E?logo=supabase&logoColor=white">
   <img alt="Vite" src="https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white">
-  <img alt="Tests" src="https://img.shields.io/badge/tests-57%20passing-brightgreen?logo=vitest&logoColor=white">
+  <img alt="Tests" src="https://img.shields.io/badge/tests-60%20passing-brightgreen?logo=vitest&logoColor=white">
   <img alt="Deployed on Vercel" src="https://img.shields.io/badge/deployed-Vercel-000000?logo=vercel&logoColor=white">
 </p>
 
@@ -73,7 +73,7 @@ Cards live in the database as rows of effects. Blood Pact, for example, is two r
 
 ## Tests
 
-`npm test` runs 57 tests with Vitest.
+`npm test` runs 60 tests with Vitest.
 
 - Engine tests cover turns, damage, armor, movement and win conditions.
 - Save-and-reload tests check that statuses, armor and next-card bonuses survive between turns, and that the mulligan rules hold.

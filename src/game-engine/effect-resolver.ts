@@ -319,7 +319,12 @@ export class EffectResolver {
       }
       
       const oldPosition = targetPlayer.position;
-      const newPosition = this.calculateNewPositionTwoTrack(targetPlayer, spaces, direction);
+      let newPosition = this.calculateNewPositionTwoTrack(targetPlayer, spaces, direction);
+      // A player moved toward their edge by the other player is stopped by
+      // their own barriers, the same as a shove.
+      if (targetPlayer.id !== playerId) {
+        newPosition = this.stopAtBarrier(gameState, targetPlayer, playerId, oldPosition, newPosition, logs);
+      }
       
       const actualSpaces = Math.abs(newPosition - oldPosition);
       targetPlayer.position = newPosition;
@@ -356,7 +361,8 @@ export class EffectResolver {
     // - Shoving pushes the opponent FORWARD on their track (towards their 0)
     // - This is always bad for the shoved player
     const oldPosition = opponent.position;
-    const newPosition = this.calculateNewPositionTwoTrack(opponent, spaces, 'FORWARD');
+    const pushedTo = this.calculateNewPositionTwoTrack(opponent, spaces, 'FORWARD');
+    const newPosition = this.stopAtBarrier(gameState, opponent, playerId, oldPosition, pushedTo, logs);
     
     const actualSpaces = Math.abs(newPosition - oldPosition);
     opponent.position = newPosition;
@@ -758,13 +764,48 @@ export class EffectResolver {
   }
 
   /**
-   * DESTROY implementation (destroy barriers)
+   * Barriers block movement. A barrier sits on its owner's square, on the
+   * owner's track. When the other player pushes the owner toward their edge
+   * (SHOVE, or a MOVE aimed at them), the owner stops on the barrier's square
+   * and the barrier breaks. Breaking an opponent's barrier costs 1 damage.
    */
-  private async executeDestroy(_step: EffectStep, gameState: GameState, _playerId: string, logs: string[]): Promise<void> {
-    // For now, this destroys all barriers on the field
-    // Could be enhanced to target specific barriers
-    const barriersDestroyed = gameState.board.barrier_tokens.length;
-    gameState.board.barrier_tokens = [];
+  private stopAtBarrier(gameState: GameState, mover: PlayerState, actorId: string, from: number, to: number, logs: string[]): number {
+    if (to >= from) return to;
+    const inTheWay = gameState.board.barrier_tokens
+      .filter(b => b.owner === mover.id && b.position <= from && b.position > to)
+      .sort((x, y) => y.position - x.position)[0];
+    if (!inTheWay) return to;
+
+    gameState.board.barrier_tokens = gameState.board.barrier_tokens.filter(b => b.id !== inTheWay.id);
+    logs.push(`${mover.username}'s barrier stops the push at position ${inTheWay.position} and breaks`);
+    this.hurtBarrierBreaker(gameState, actorId, 1, logs);
+    return inTheWay.position;
+  }
+
+  /** The player who destroys an opponent's barrier takes 1 damage for each. */
+  private hurtBarrierBreaker(gameState: GameState, breakerId: string, count: number, logs: string[]): void {
+    if (count <= 0) return;
+    const breaker = this.getPlayer(gameState, breakerId);
+    const taken = this.applyDamage(breaker, count);
+    logs.push(`${breaker.username} takes ${taken} damage from breaking a barrier`);
+    if (this.logger) {
+      this.logger.logDamage(gameState, breaker.username, taken, 'barrier');
+    }
+  }
+
+  /**
+   * DESTROY implementation (destroy barriers)
+   * With a value (Crumble: 1), destroys that many barriers, the opponent's
+   * first. Without one (Eclipse), destroys every barrier on the field.
+   */
+  private async executeDestroy(step: EffectStep, gameState: GameState, playerId: string, logs: string[]): Promise<void> {
+    const all = gameState.board.barrier_tokens;
+    const limit = step.value && step.value > 0 ? step.value : all.length;
+    const ordered = [...all].sort((x, y) => Number(x.owner === playerId) - Number(y.owner === playerId));
+    const destroyed = ordered.slice(0, limit);
+    const destroyedIds = new Set(destroyed.map(b => b.id));
+    gameState.board.barrier_tokens = all.filter(b => !destroyedIds.has(b.id));
+    const barriersDestroyed = destroyed.length;
     
     if (barriersDestroyed > 0) {
       logs.push(`Destroyed ${barriersDestroyed} barrier${barriersDestroyed !== 1 ? 's' : ''}`);
@@ -775,6 +816,7 @@ export class EffectResolver {
           count: barriersDestroyed
         });
       }
+      this.hurtBarrierBreaker(gameState, playerId, destroyed.filter(b => b.owner !== playerId).length, logs);
     } else {
       logs.push(`No barriers to destroy`);
     }

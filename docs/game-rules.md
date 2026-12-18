@@ -95,9 +95,10 @@ Defeat your opponent by either:
 ### Barriers
 - Created by Earth cards (Rock Wall, Stonewall) and Lightning's Storm Fence
 - Placed on your own square
+- Block movement: if the opponent shoves you toward your edge, you stop on your barrier's square and the barrier breaks
+- Whoever breaks or destroys an opponent's barrier takes 1 damage for each one
+- Crumble destroys one barrier, the opponent's first. Eclipse destroys every barrier on the field
 - Boulder Toss deals 2 extra damage while a barrier sits between the players
-- Crumble and Eclipse remove barriers. Right now both remove every barrier on the field
-- Not built yet: the card text says barriers block movement and hurt the opponent who destroys them, but the game doesn't do either of those yet
 
 ### Armor
 - Soaks up incoming damage point for point before your HP goes down

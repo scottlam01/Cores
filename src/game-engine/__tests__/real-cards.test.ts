@@ -325,6 +325,44 @@ describe('real card list (supabase/cores-setup.sql)', () => {
     expect(s.player2.hp).toBe(20 - 3 - 2);
   });
 
+  it('a barrier stops a shove, breaks, and hurts the player who broke it', async () => {
+    let s = await setup(['Rock Wall'], ['Tremor']);
+    s = await play(s, 'p1', 'Rock Wall');
+    expect(s.tokens).toHaveLength(1);
+    s = await endTurn(s, 'p1');
+    s.player2.hand = [card('Tremor')];
+    s = await play(s, 'p2', 'Tremor');            // SHOVE 2
+    expect(s.player1.position).toBe(11);
+    expect(s.player2.hp).toBe(19);
+    expect(s.tokens).toHaveLength(0);
+  });
+
+  it('Crumble destroys one barrier, the opponent\'s first', async () => {
+    let s = await setup(['Rock Wall'], ['Storm Fence']);
+    s = await play(s, 'p1', 'Rock Wall');
+    s = await endTurn(s, 'p1');
+    s.player2.hand = [card('Storm Fence')];
+    s = await play(s, 'p2', 'Storm Fence');       // 1 damage to Alice
+    s = await endTurn(s, 'p2');
+    expect(s.tokens).toHaveLength(2);
+    s.player1.hand = [card('Crumble')];
+    s = await play(s, 'p1', 'Crumble');
+    expect(s.tokens).toHaveLength(1);
+    expect(s.tokens[0].owner).toBe('p1');
+    expect(s.player1.hp).toBe(20 - 1 - 1);        // Storm Fence, then breaking Bob's barrier
+  });
+
+  it('Eclipse destroys every barrier', async () => {
+    let s = await setup(['Rock Wall'], ['Eclipse']);
+    s = await play(s, 'p1', 'Rock Wall');
+    s = await endTurn(s, 'p1');
+    s.player2.hand = [card('Eclipse')];
+    s = await play(s, 'p2', 'Eclipse');           // 2 to Alice, 1 to Bob for the barrier
+    expect(s.tokens).toHaveLength(0);
+    expect(s.player1.hp).toBe(18);
+    expect(s.player2.hp).toBe(19);
+  });
+
   it('Reactive Current draws only after the opponent attacked', async () => {
     let s = await setup(['Flame Burst'], ['Reactive Current']);
     s = await play(s, 'p1', 'Flame Burst');

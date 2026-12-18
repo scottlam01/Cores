@@ -281,7 +281,7 @@ Deal Starting Hands
 
 ### Unit Testing
 
-`npm test` runs 57 Vitest tests in `src/game-engine/__tests__/`. `real-cards.test.ts` reads the real card list straight from `supabase/cores-setup.sql`, so a change to a card's data is tested along with the engine:
+`npm test` runs 60 Vitest tests in `src/game-engine/__tests__/`. `real-cards.test.ts` reads the real card list straight from `supabase/cores-setup.sql`, so a change to a card's data is tested along with the engine:
 
 ```typescript
 // real-cards.test.ts
