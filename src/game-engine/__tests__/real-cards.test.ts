@@ -270,6 +270,17 @@ describe('real card list (supabase/cores-setup.sql)', () => {
     expect(s.player2.hp).toBeLessThanOrEqual(18);
     expect(canStillPlayThisTurn(s, 'player1')).toBe(false);
   });
+  it('Calm Waters gives another play, and that card applies Dampened', async () => {
+    let s = await setup(['Calm Waters', 'Meditate'], ['Stone Fist']);
+    s = await play(s, 'p1', 'Calm Waters');
+    expect(canStillPlayThisTurn(s, 'player1')).toBe(true);
+    s = await play(s, 'p1', 'Meditate');
+    expect(canStillPlayThisTurn(s, 'player1')).toBe(false);
+    s = await endTurn(s, 'p1');
+    s.player2.hand = [card('Stone Fist')];
+    s = await play(s, 'p2', 'Stone Fist'); // 2 halved to 1
+    expect(s.player1.hp).toBe(20 - 1);
+  });
   it('Reactive Current draws only after the opponent attacked', async () => {
     let s = await setup(['Flame Burst'], ['Reactive Current']);
     s = await play(s, 'p1', 'Flame Burst');

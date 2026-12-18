@@ -577,7 +577,8 @@ export class EffectResolver {
           const subStep: EffectStep = {
             type: subEffect.type,
             value: subEffect.value,
-            target: subEffect.target || 'OPPONENT'
+            target: subEffect.target || 'OPPONENT',
+            ...(subEffect.modifiers ? { modifiers: subEffect.modifiers } : {})
           };
           gameState.pending_next_card_modifiers.push(subStep);
         }

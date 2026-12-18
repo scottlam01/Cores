@@ -1,5 +1,5 @@
 -- =====================================================================
--- Cores database setup (v1.3, 2026-12-18): 90 cards
+-- Cores database setup (v1.4, 2026-12-18): 90 cards
 -- Paste this whole file into the Supabase SQL Editor and press Run.
 -- Run it once, on an empty project. It is wrapped in one transaction:
 -- if any line fails, nothing is saved.
@@ -494,7 +494,7 @@ INSERT INTO public.card_effects (card_id, execution_order, type, target, effect_
   (22, 1, 'APPLY', 'OPPONENT', 1, NULL, '{"status": "DAMPENED", "duration": 2}'),
   (23, 1, 'SHOVE', 'OPPONENT', 1, NULL, NULL),
   (23, 2, 'DEAL', 'OPPONENT', 2, NULL, NULL),
-  (24, 1, 'SIGNATURE', 'SELF', NULL, NULL, '{"nextCardModifier": {"type": "MULTI_EFFECT", "effects": [{"type": "APPLY_STATUS", "value": 1, "target": "OPPONENT"}]}}'),
+  (24, 1, 'SIGNATURE', 'SELF', NULL, NULL, '{"nextCardModifier": {"type": "MULTI_EFFECT", "effects": [{"type": "APPLY_STATUS", "value": 1, "target": "OPPONENT", "modifiers": {"status": "DAMPENED", "duration": 2}}]}}'),
   (25, 1, 'DRAW', 'SELF', 1, NULL, NULL),
   (25, 2, 'HEAL', 'SELF', 1, NULL, NULL),
   (26, 1, 'SHOVE', 'OPPONENT', 2, NULL, NULL),
