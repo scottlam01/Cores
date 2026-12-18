@@ -1,0 +1,345 @@
+
+@import "tailwindcss";
+ 
+@font-face{
+  font-family: Roboto;
+  src: url("../src/assets/fonts/Roboto-Regular.ttf")
+}
+@font-face{
+  font-family: Orbitron;
+  src: url("../src/assets/fonts/Orbitron-Regular.ttf")
+}
+@font-face{
+  font-family: Montserrat;
+  src: url("../src/assets/fonts/Montserrat-Regular.ttf")
+}
+ 
+@theme {
+  --font-orbitron: Orbitron, "sans-serif";
+  --font-roboto: Roboto, "sans-serif";
+  --font-montserrat: Montserrat, "sans-serif";
+}
+ 
+body {
+    font-family: 'Orbitron', sans-serif;
+}
+ 
+/* Hand/card base styles used in Battleground */
+.card-hand {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.game-card {
+  width: 150px;
+  height: 225px;
+  border-radius: 12px;
+  background: #1f2937; /* gray-800 */
+  border: 2px solid rgba(255,255,255,0.08);
+  box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+  transition: transform 200ms ease, box-shadow 200ms ease, opacity 200ms ease;
+  position: relative;
+}
+
+.game-card .card-content {
+  padding: 10px;
+  color: #fff;
+  font-family: 'Montserrat', system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, 'Helvetica Neue', Arial, 'Apple Color Emoji', 'Segoe UI Emoji';
+}
+
+.game-card .card-name {
+  font-weight: 700;
+  font-size: 14px;
+  margin-bottom: 6px;
+}
+
+.game-card .card-description {
+  font-size: 12px;
+  color: #d1d5db; /* gray-300 */
+  line-height: 1.1rem;
+  max-height: 4.4rem; /* ~4 lines */
+  overflow: hidden;
+}
+
+.game-card .card-element {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 6px;
+  font-size: 10px;
+  border-radius: 6px;
+  margin-bottom: 6px;
+}
+
+/* Element color accents */
+.game-card.FIRE .card-element { background: #b91c1c; color: #fff; }
+.game-card.WATER .card-element { background: #1d4ed8; color: #fff; }
+.game-card.AIR .card-element { background: #9ca3af; color: #111827; }
+.game-card.EARTH .card-element { background: #92400e; color: #fff; }
+.game-card.SHADOW .card-element { background: #6d28d9; color: #fff; }
+.game-card.LIGHTNING .card-element { background: #facc15; color: #111827; }
+
+/* Disabled state */
+.game-card.disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Discard animation: slide down-right towards discard pile area */
+@keyframes slide-to-discard {
+  0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+  100% { transform: translate(220px, 280px) rotate(20deg); opacity: 0; }
+}
+.animate-to-discard {
+  animation: slide-to-discard 350ms ease-in forwards;
+}
+
+/* Deal-in animation: pop/slide from draw pile */
+@keyframes deal-in {
+  0% { transform: translate(-220px, 280px) scale(0.8); opacity: 0; }
+  60% { transform: translate(6px, -6px) scale(1.02); opacity: 1; }
+  100% { transform: translate(0, 0) scale(1); opacity: 1; }
+}
+.deal-in {
+  animation: deal-in 420ms ease-out both;
+}
+
+/* Subtle lift on hover; stronger when selected is handled via inline classes */
+.game-card:hover {
+  box-shadow: 0 10px 24px rgba(0,0,0,0.45);
+}
+ 
+/* Utility classes used for texts and buttons*/
+@layer utilities {
+  /* Adds a large blue glow around text*/
+  .text-glow-blue-lg {
+    text-shadow:
+      0 0 5px #00fff7,
+      0 0 10px #00fff7
+  }
+  /* Adds a medium blue glow around text*/
+  .text-glow-blue-md {
+    text-shadow:
+      0 0 3px #006e6b,
+      0 0 6px #006e6b
+  }
+  /* Adds a small blue glow around text*/
+  .text-glow-blue-sm {
+    text-shadow:
+      0 0 2px #006e6b,
+      0 0 4px #006e6b
+  }
+  
+  /* Adds blue glow around button */
+  .btn-glow-blue {
+    box-shadow:
+      0 0 5px #00fff7,
+      0 0 10px #00fff7;
+    transition: box-shadow 0.3s ease;
+  }
+  .btn-glow-blue:hover {
+    box-shadow:
+      0 0 5px #00fff7,
+      0 0 10px #00fff7,
+      0 0 15px #00fff7;
+  }
+}
+
+/* CSS Card Styling - Template Based */
+.game-card {
+  width: 180px;
+  height: 260px;
+  background-size: cover;
+  background-position: center;
+  margin-right: 20px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+/* Element-specific background templates */
+.game-card.FIRE {
+  background-image: url('../src/assets/card_templates/card_fire_template.png');
+}
+
+.game-card.WATER {
+  background-image: url('../src/assets/card_templates/card_water_template.png');
+}
+
+.game-card.EARTH {
+  background-image: url('../src/assets/card_templates/card_earth_template.png');
+}
+
+.game-card.AIR {
+  background-image: url('../src/assets/card_templates/card_air_template.png');
+}
+
+.game-card.SHADOW {
+  background-image: url('../src/assets/card_templates/card_shadow_template.png');
+}
+
+.game-card.LIGHTNING {
+  background-image: url('../src/assets/card_templates/card_lightning_template.png');
+}
+
+.game-card:hover {
+  box-shadow: 1px 1px 7px rgba(0,0,0,0.4);
+  transform: translateY(-5px);
+}
+
+.game-card.disabled {
+  filter: brightness(0.4) contrast(0.8);
+  cursor: not-allowed;
+}
+
+.game-card.disabled:hover {
+  transform: none;
+  box-shadow: 3px 3px 7px rgba(0,0,0,0.3);
+}
+
+.game-card .card-content {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 15px 10px;
+}
+
+/* Top text bounding box parameters - Handles 2 lines by default, expands to 3 lines on hover and click */
+.game-card .card-name {
+  font-size: 11px;
+  font-weight: bold;
+  color: #000;
+  text-align: center;
+  text-shadow: 1px 1px 2px rgba(255,255,255,0.8);
+  margin-right: auto;
+  margin-top: -3px;
+  width: 110px;
+  height: 33px;
+  margin-left: 35px;
+  line-height: 1;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  transition: max-height 0.2s ease;
+  padding-top: 8px;
+  /* outline: 1px solid red; */
+}
+
+.game-card .card-name.expanded {
+  max-height: 3.6em;
+  -webkit-line-clamp: 3;
+}
+
+.game-card .card-name:hover {
+  max-height: 3.6em;
+  -webkit-line-clamp: 3;
+}
+
+.game-card .card-element {
+  display: none; /* Hide element badge since it's shown in template */
+}
+
+/* Bottom text bounding box parameters - Handles up to 5 lines with ellipsis if content overflows */
+.game-card .card-description {
+  font-size: 8px;
+  color: #000;
+  text-align: center;
+  line-height: 1.4;
+  text-shadow: 1px 1px 2px rgba(255,255,255,0.8);
+  padding: 8px;
+  border-radius: 8px;
+  margin: 0;
+  width: 145px;
+  height: 65px;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 5;
+  -webkit-box-orient: vertical;
+  word-wrap: break-word;
+  hyphens: auto;
+  /* outline: 1px solid red; */
+
+}
+
+/* Hand - horizontal layout */
+.card-hand {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  height: 320px;
+  width: 800px;
+  margin: 0 auto;
+  position: relative;
+}
+
+.card-hand .game-card {
+  position: relative;
+  width: 170px;
+  height: 240px;
+  transition: transform 0.3s ease;
+}
+
+/* Hover effect (lift) */
+.card-hand .game-card:hover {
+  transform: translateY(-80px) scale(1.3);
+  z-index: 10;
+}
+
+.health-bar {
+  background-color: #23F5F9;
+}
+
+/* Avatar hit/heal animations */
+/* Soothing heal breathing (green) */
+@keyframes avatar-heal-breathe {
+  0% { transform: scale(1); filter: drop-shadow(0 0 0 rgba(52, 211, 153, 0.0)); }
+  50% { transform: scale(1.04); filter: drop-shadow(0 0 12px rgba(52, 211, 153, 0.5)); }
+  100% { transform: scale(1); filter: drop-shadow(0 0 0 rgba(52, 211, 153, 0.0)); }
+}
+.avatar-heal {
+  animation: avatar-heal-breathe 650ms ease-in-out 1;
+}
+
+/* Reuse the same breathing pattern for damage, but tinted red */
+@keyframes avatar-damage-breathe {
+  0% { transform: scale(1); filter: drop-shadow(0 0 0 rgba(239, 68, 68, 0.0)); }
+  50% { transform: scale(1.04); filter: drop-shadow(0 0 12px rgba(239, 68, 68, 0.55)); }
+  100% { transform: scale(1); filter: drop-shadow(0 0 0 rgba(239, 68, 68, 0.0)); }
+}
+.avatar-damage {
+  animation: avatar-damage-breathe 650ms ease-in-out 1;
+}
+
+/* Enhanced horizontal shake animation for shove effects */
+@keyframes avatar-shove-shake {
+ 0% { transform: translateX(0); }
+ 10% { transform: translateX(-12px); }
+ 20% { transform: translateX(12px); }
+ 30% { transform: translateX(-10px); }
+ 40% { transform: translateX(10px); }
+ 50% { transform: translateX(-8px); }
+ 60% { transform: translateX(8px); }
+ 70% { transform: translateX(-6px); }
+ 80% { transform: translateX(6px); }
+ 90% { transform: translateX(-3px); }
+ 100% { transform: translateX(0); }
+}
+.avatar-shove {
+ animation: avatar-shove-shake 600ms cubic-bezier(0.36, 0.07, 0.19, 0.97) 1;
+ transform-origin: center;
+}
+
+.user_status_text {
+ color: #23F5F9;
+}
+
+/* Hide scrollbar while keeping scroll functionality */
+.scrollbar-hidden {
+  scrollbar-width: none;
+  -ms-overflow-style: none; 
+}
+.scrollbar-hidden::-webkit-scrollbar {
+  display: none; 
+}

@@ -1,0 +1,57 @@
+{
+  "name": "cores-frontend",
+  "version": "1.0.0",
+  "description": "Cores card battle game - React frontend with real-time multiplayer using Supabase",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "lint": "eslint . --report-unused-disable-directives --max-warnings 0",
+    "preview": "vite preview",
+    "type-check": "tsc --noEmit",
+    "supabase:types": "supabase gen types typescript --linked --schema=public > src/types/database.types.ts",
+    "setup:db": "tsx src/scripts/populate-cards.ts",
+    "migrate:db": "supabase db reset --linked",
+    "populate-shadow-lightning": "tsx src/scripts/populate-shadow-lightning-effects.ts",
+    "backup-effects": "tsx src/scripts/backup-card-effects.ts"
+  },
+  "keywords": [
+    "game",
+    "card-battle",
+    "typescript",
+    "react",
+    "vite",
+    "supabase",
+    "multiplayer",
+    "real-time"
+  ],
+  "author": "Cores Development Team",
+  "license": "ISC",
+  "dependencies": {
+    "@supabase/supabase-js": "^2.50.0",
+    "@tailwindcss/vite": "^4.1.10",
+    "@tanstack/react-query": "^5.80.7",
+    "dotenv": "^17.2.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "react-router": "^7.6.2"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.25.0",
+    "@tailwindcss/postcss": "^4.1.11",
+    "@types/dotenv": "^6.1.1",
+    "@types/react": "^19.1.2",
+    "@types/react-dom": "^19.1.2",
+    "@vitejs/plugin-react": "^4.4.1",
+    "autoprefixer": "^10.4.21",
+    "eslint": "^9.25.0",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "eslint-plugin-react-refresh": "^0.4.19",
+    "globals": "^16.0.0",
+    "tailwindcss": "^4.1.11",
+    "tsx": "^4.20.3",
+    "typescript": "~5.8.3",
+    "typescript-eslint": "^8.30.1",
+    "vite": "^6.3.5"
+  }
+}
