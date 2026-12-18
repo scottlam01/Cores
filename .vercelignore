@@ -1,0 +1,6 @@
+# Files the Vercel command-line tool should not upload
+.env
+.env.*
+!.env.example
+node_modules
+dist
