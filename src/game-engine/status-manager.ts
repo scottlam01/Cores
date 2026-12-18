@@ -113,7 +113,6 @@ export class StatusManager {
       template.onApply(gameState, targetId, status.params);
     }
 
-    console.log(`Applied status ${statusName} to ${status.target} for ${status.duration} turns`);
     return status;
   }
 
@@ -194,7 +193,6 @@ export class StatusManager {
         const playerId = expiredStatus.target === 'player1' ? gameState.player1.id : gameState.player2.id;
         template.onExpire(gameState, playerId, expiredStatus.params);
       }
-      console.log(`Status ${expiredStatus.name} expired on ${expiredStatus.target}`);
     }
   }
 

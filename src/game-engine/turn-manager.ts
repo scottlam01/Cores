@@ -42,8 +42,6 @@ export class TurnManager {
     
     gameState.phase = 'MAIN';
     
-    console.log(`Turn ${gameState.turnNumber} started for ${currentPlayer.username}`);
-    console.log(`Action limit: ${gameState.action_limit}, Actions used: ${gameState.actions_used}`);
     
     return gameState;
   }
@@ -52,7 +50,6 @@ export class TurnManager {
    * End current turn and switch to opponent
    */
   endTurn(gameState: GameState): GameState {
-    console.log(`Ending turn for ${this.getCurrentPlayer(gameState).username}`);
     
     // Clear pending_next_card_modifiers at end of turn
     this.statusManager.clearPendingModifiers(gameState);
@@ -68,7 +65,6 @@ export class TurnManager {
     gameState.currentTurn = gameState.currentTurn === 'player1' ? 'player2' : 'player1';
     gameState.turnNumber += 1;
     
-    console.log(`Status summary: ${this.statusManager.getStatusSummary(gameState)}`);
     
     // Automatically start the next player's turn
     return this.startTurn(gameState);
@@ -121,7 +117,6 @@ export class TurnManager {
     // EXTRA_PLAY is handled by the EffectResolver when the effect executes
     // We don't increment action_limit here to avoid double-counting
     
-    console.log(`Card played. Actions used: ${newGameState.actions_used}/${newGameState.action_limit}`);
     return newGameState;
   }
 
@@ -142,8 +137,7 @@ export class TurnManager {
   /**
    * Force end turn (for timeout or forfeit)
    */
-  forceEndTurn(gameState: GameState, reason = 'forced'): GameState {
-    console.log(`Force ending turn: ${reason}`);
+  forceEndTurn(gameState: GameState, _reason = 'forced'): GameState {
     return this.endTurn(gameState);
   }
 
@@ -186,7 +180,6 @@ export class TurnManager {
       };
       
       player.hand.push(cardInstance);
-      console.log(`${player.username} draws ${originalCard.name}`);
     }
   }
 
@@ -253,7 +246,6 @@ export class TurnManager {
     gameState.player2.cardsPlayedThisTurn = 0;
     gameState.player2.canPlayAdditionalCards = false;
     
-    console.log('Turn state reset');
   }
 
   /**
@@ -265,7 +257,6 @@ export class TurnManager {
     switch (penaltyType) {
       case 'skipDraw':
         player.fusionPenalty = true;
-        console.log(`${player.username} will skip next draw phase`);
         break;
       case 'skipTurn':
         // Force end current turn if it's this player's turn

@@ -25,7 +25,6 @@ export class CardDataParser {
       cards.push(...sectionCards);
     }
     
-    console.log(`Parsed ${cards.length} cards from Cards.md`);
     return cards;
   }
 

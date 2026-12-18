@@ -34,7 +34,9 @@ export class GameLogger {
     };
     
     this.logs.push(entry);
-    console.log(`[${this.formatTimestamp(entry.timestamp)}] ${message}`);
+    if (import.meta.env.DEV) {
+      console.debug(`[${this.formatTimestamp(entry.timestamp)}] ${message}`);
+    }
   }
   
   // Format timestamp for display

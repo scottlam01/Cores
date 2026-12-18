@@ -223,7 +223,6 @@ if (prevOpponentHpRef.current !== foe.hp) {
   if (pendingYouGhostPct !== null) {
     youGhostUpdateTimeoutRef.current && window.clearTimeout(youGhostUpdateTimeoutRef.current);
     youGhostUpdateTimeoutRef.current = window.setTimeout(() => {
-      console.log('Setting ghost pct to', pendingYouGhostPct);
       setYouHpGhostPct(pendingYouGhostPct);
       setPendingYouGhostPct(null);
     }, 450);
@@ -253,7 +252,6 @@ useEffect(() => {
    const last = (gameState as any).lastAction;
    
    // Debug logging
-   console.log('Checking for shove effect:', { last, gameState });
    
    if (!last || last.type !== 'PLAY_CARD' || !last.data) return;
    
@@ -265,22 +263,18 @@ useEffect(() => {
                    (last.data.effects && Array.isArray(last.data.effects) && last.data.effects.some((effect: unknown) =>
                      typeof effect === 'string' && effect.toLowerCase().includes('shove')));
    
-   console.log('Is shove effect?', isShove, 'Effect data:', last.data.effect);
    
    if (!isShove || !last.data.targetId) return;
  
    const targetId = last.data.targetId as string;
    const { currentPlayer: you, opponent: foe } = getPlayerStats(gameState, currentUser.id);
    
-   console.log('Shove detected! Target:', targetId, 'You:', you.id, 'Opponent:', foe.id);
    
    if (you.id === targetId) {
      // set true, then schedule clear to ensure next shove retriggers even if consecutive
-     console.log('Applying shove animation to YOU');
      setYouShakeArm(true);
      setTimeout(() => setYouShakeArm(false), 600); // Match animation duration
    } else if (foe.id === targetId) {
-     console.log('Applying shove animation to OPPONENT');
      setOpponentShakeArm(true);
      setTimeout(() => setOpponentShakeArm(false), 600); // Match animation duration
    }
@@ -300,21 +294,17 @@ useEffect(() => {
        const hasShoveKeyword = shoveKeywords.some(keyword => lowerLog.includes(keyword));
        
        if (hasShoveKeyword) {
-         console.log('Shove detected in game log:', logEntry);
          const { currentPlayer: you, opponent: foe } = getPlayerStats(gameState, currentUser.id);
          
          // Try to determine target from log content
          if (lowerLog.includes(you.username.toLowerCase()) || lowerLog.includes('you')) {
-           console.log('Applying shove animation to YOU from game log');
            setYouShakeArm(true);
            setTimeout(() => setYouShakeArm(false), 600);
          } else if (lowerLog.includes(foe.username.toLowerCase()) || lowerLog.includes('opponent')) {
-           console.log('Applying shove animation to OPPONENT from game log');
            setOpponentShakeArm(true);
            setTimeout(() => setOpponentShakeArm(false), 600);
          } else {
            // If unclear, apply to both to be safe
-           console.log('Applying shove animation to BOTH from game log');
            setYouShakeArm(true);
            setOpponentShakeArm(true);
            setTimeout(() => {

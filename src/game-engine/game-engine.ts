@@ -87,18 +87,15 @@ export class GameEngine {
     this.logger.logGameStart(gameState);
 
     // Deal starting hands (3 cards each)
-    console.log('Dealing starting hands...');
     let finalGameState = gameState;
     
     // Draw 3 cards for each player
     if (player1.deck && player1.deck.length > 0) {
       const beforeDraw = finalGameState.player1.hand.length;
       finalGameState = this.drawCards(finalGameState, player1.id, 3);
-      const drewCount = finalGameState.player1.hand.length - beforeDraw;
       for (let i = beforeDraw; i < finalGameState.player1.hand.length; i++) {
         this.logger.logCardDraw(finalGameState, player1.username, finalGameState.player1.hand[i]);
       }
-      console.log(`Player 1 drew ${drewCount} cards`);
     } else {
       console.warn('Player 1 has no deck to draw from');
     }
@@ -106,11 +103,9 @@ export class GameEngine {
     if (player2.deck && player2.deck.length > 0) {
       const beforeDraw = finalGameState.player2.hand.length;
       finalGameState = this.drawCards(finalGameState, player2.id, 3);
-      const drewCount = finalGameState.player2.hand.length - beforeDraw;
       for (let i = beforeDraw; i < finalGameState.player2.hand.length; i++) {
         this.logger.logCardDraw(finalGameState, player2.username, finalGameState.player2.hand[i]);
       }
-      console.log(`Player 2 drew ${drewCount} cards`);
     } else {
       console.warn('Player 2 has no deck to draw from');
     }
@@ -118,7 +113,6 @@ export class GameEngine {
     // Move to MAIN phase after setup
     finalGameState.phase = 'MAIN';
 
-    console.log('Game initialized with new effect system - hands dealt');
     return finalGameState;
   }
 
@@ -159,7 +153,6 @@ export class GameEngine {
 
     // Log card play
     this.logger.logCardPlay(newGameState, currentPlayer.username, card);
-    console.log(`Playing card: ${card.name}`);
     
     // Resolve card effects
     const resolvedResult = await this.effectResolver.resolveCard(card, newGameState, currentPlayer.id);
@@ -176,7 +169,6 @@ export class GameEngine {
     // Log game state after card play
     this.logger.logPlayerState(finalGameState);
     
-    console.log(`Card effects: ${resolvedResult.logs.join(', ')}`);
     return finalGameState;
   }
 
@@ -212,9 +204,7 @@ export class GameEngine {
    * End current player's turn
    */
   endTurn(gameState: GameState): GameState {
-    const currentPlayer = this.getCurrentPlayer(gameState);
     this.logger.logTurnEnd(gameState);
-    console.log(`Ending turn for ${currentPlayer.username}`);
     
     // End turn using turn manager (which will start next turn)
     const newGameState = this.turnManager.endTurn(gameState);
@@ -282,7 +272,6 @@ export class GameEngine {
       newGameState.player2 = newPlayer;
     }
     
-    console.log(`Player ${playerId} drew ${count} cards`);
     return newGameState;
   }
 
@@ -294,13 +283,11 @@ export class GameEngine {
     if (gameState.player1.hp <= 0) {
       gameState.phase = 'GAME_OVER';
       this.logger.logGameEnd(gameState, gameState.player2.username, `${gameState.player1.username} HP depleted`);
-      console.log(`Game over! ${gameState.player2.username} wins - ${gameState.player1.username} HP depleted`);
       return;
     }
     if (gameState.player2.hp <= 0) {
       gameState.phase = 'GAME_OVER';
       this.logger.logGameEnd(gameState, gameState.player1.username, `${gameState.player2.username} HP depleted`);
-      console.log(`Game over! ${gameState.player1.username} wins - ${gameState.player2.username} HP depleted`);
       return;
     }
     
@@ -308,13 +295,11 @@ export class GameEngine {
     if (gameState.player1.position <= 0) {
       gameState.phase = 'GAME_OVER';
       this.logger.logGameEnd(gameState, gameState.player2.username, `${gameState.player1.username} reached the edge`);
-      console.log(`Game over! ${gameState.player2.username} wins - ${gameState.player1.username} reached the edge`);
       return;
     }
     if (gameState.player2.position <= 0) {
       gameState.phase = 'GAME_OVER';
       this.logger.logGameEnd(gameState, gameState.player1.username, `${gameState.player2.username} reached the edge`);
-      console.log(`Game over! ${gameState.player1.username} wins - ${gameState.player2.username} reached the edge`);
       return;
     }
   }

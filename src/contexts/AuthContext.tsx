@@ -56,7 +56,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   // Sign in with Google, always show account picker
   const signIn = async () => {
-    console.log("Signing in with Google...");
     await supabase.auth.signInWithOAuth({
       provider: "google",
       // You can delete this options block if you don't want to see account picker

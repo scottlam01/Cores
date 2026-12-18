@@ -30,7 +30,6 @@ export class GameEngineAdapter {
    * Initialize match with new system
    */
   async initializeMatch(player1: any, player2: any, deck1: OldCard[], deck2: OldCard[]): Promise<OldGameState> {
-    console.log('🆕 Initializing match with NEW Effect System');
 
     // Convert old cards to new format
     const newDeck1 = this.convertCardsToNewFormat(deck1);
@@ -50,7 +49,6 @@ export class GameEngineAdapter {
    * Process action with new system
    */
   async processAction(gameState: OldGameState, action: GameAction): Promise<{ success: boolean; gameState: OldGameState; logs: string[] }> {
-    console.log('🆕 Processing action with NEW Effect System:', action.type);
 
     try {
       // Convert to new format
@@ -94,9 +92,6 @@ export class GameEngineAdapter {
               [playerKey]: this.convertCardToOldFormat(cardBeingPlayed),
             };
             (result as NewGameStateWithLastPlayed).lastPlayedCards = updatedLastPlayed;
-            console.log('🎯 Tracked last played card:', playerKey, cardBeingPlayed.name, 'Player ID:', playerId);
-            console.log('🎯 Existing cards:', existingLastPlayed);
-            console.log('🎯 Updated lastPlayedCards:', updatedLastPlayed);
           }
           break;
         }
@@ -322,11 +317,6 @@ export class GameEngineAdapter {
         condition: effect.condition,
         modifiers
       };
-      
-      // Debug logging for armor effects
-      if (effectType === 'GAIN_ARMOR') {
-        console.log('Converting armor effect:', { effect, step });
-      }
       
       return step;
     });
