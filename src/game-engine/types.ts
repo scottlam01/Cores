@@ -23,7 +23,7 @@ export interface EffectContext {
 }
 
 export interface GameAction {
-  type: 'PLAY_CARD' | 'END_TURN' | 'FORFEIT' | 'PERFORM_FUSION' | "DISCARD_CARD" | "DRAW_CARD";
+  type: 'PLAY_CARD' | 'END_TURN' | 'FORFEIT' | 'PERFORM_FUSION' | 'MULLIGAN';
   matchId: string;
   playerId: string;
   data?: any;

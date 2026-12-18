@@ -148,6 +148,7 @@ export interface PlayerState {
   deck: Card[];
   discard: Card[];
   armor: number;
+  canMulligan?: boolean; // true until the player uses or skips their one mulligan
   
   // Turn-based restrictions
   cardsPlayedThisTurn: number; // Track cards played this turn

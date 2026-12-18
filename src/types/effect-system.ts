@@ -95,6 +95,7 @@ export interface PlayerState {
   discard: Card[];
   armor: number;
   armorBreakEffect?: EffectStep; // On-break payload for armor
+  canMulligan?: boolean; // true until the player uses or skips their one mulligan
   
   // Legacy fields for compatibility
   cardsPlayedThisTurn: number;

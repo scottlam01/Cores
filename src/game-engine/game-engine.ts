@@ -38,6 +38,7 @@ export class GameEngine {
       armor: 0,
       cardsPlayedThisTurn: 0,
       canPlayAdditionalCards: false,
+      canMulligan: true, // one mulligan per game for the starting hand
       ...player1Data
     };
 
@@ -53,6 +54,7 @@ export class GameEngine {
       armor: 0,
       cardsPlayedThisTurn: 0,
       canPlayAdditionalCards: false,
+      canMulligan: true, // one mulligan per game for the starting hand
       ...player2Data
     };
 
@@ -176,6 +178,34 @@ export class GameEngine {
     
     console.log(`Card effects: ${resolvedResult.logs.join(', ')}`);
     return finalGameState;
+  }
+
+  /**
+   * Mulligan: once per game, a player may swap one card in their hand for a
+   * new draw, or skip the chance. Only on their own turn, before they play a
+   * card. Based on Scott's July 2025 MULLIGAN action (unmerged branch
+   * devDiscardFix, commit 4665180).
+   */
+  mulligan(gameState: GameState, playerId: string, choice: { cardId?: number; skip?: boolean }): { gameState: GameState; log: string } {
+    const player = this.getPlayer(gameState, playerId);
+    if (!player) throw new Error('Player not found');
+    if (this.getCurrentPlayer(gameState).id !== playerId) throw new Error('Not your turn');
+    if (gameState.phase !== 'MAIN') throw new Error('Wrong game phase');
+    if (!player.canMulligan) throw new Error('Mulligan already used');
+    if (player.cardsPlayedThisTurn > 0) throw new Error('Mulligan must happen before you play a card');
+
+    if (choice.skip) {
+      player.canMulligan = false;
+      return { gameState, log: `${player.username} kept their hand.` };
+    }
+
+    const index = player.hand.findIndex(c => c.id === choice.cardId);
+    if (index === -1) throw new Error('Card not in hand');
+    const [card] = player.hand.splice(index, 1);
+    player.discard.push(card);
+    player.canMulligan = false;
+    const next = this.drawCards(gameState, playerId, 1);
+    return { gameState: next, log: `${player.username} mulligans "${card.name}" and draws a new card.` };
   }
 
   /**

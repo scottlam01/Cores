@@ -109,46 +109,15 @@ export class GameEngineAdapter {
           result = { ...newGameState, phase: 'GAME_OVER' as const };
           break;
         
-        case 'DISCARD_CARD': {
-          const cardId = action.data?.cardId;
-          const playerId = action.playerId;
-        
+        case 'MULLIGAN': {
           const newGS = this.convertToNewGameState(gameState);
-          const player = this.newEngine.getPlayer(newGS, playerId);
-        
-          if (!player) {
-            return { success: false, gameState, logs: ['Player not found'] };
+          const choice = (action.data ?? {}) as { cardId?: number; skip?: boolean };
+          try {
+            const { gameState: after, log } = this.newEngine.mulligan(newGS, action.playerId, choice);
+            return { success: true, gameState: this.convertToOldGameState(after), logs: [log] };
+          } catch (error) {
+            return { success: false, gameState, logs: [error instanceof Error ? error.message : String(error)] };
           }
-        
-          const cardIndex = player.hand.findIndex(c => c.id === cardId);
-          if (cardIndex === -1) {
-            return { success: false, gameState, logs: ['Card not found in hand'] };
-          }
-        
-          const [discardedCard] = player.hand.splice(cardIndex, 1);
-          player.discard.push(discardedCard);
-        
-          const updatedGS = this.convertToOldGameState(newGS);
-          return {
-            success: true,
-            gameState: updatedGS,
-            logs: [`🗑️ ${player.username} discarded ${discardedCard.name}`]
-          };
-        }
-        
-        case 'DRAW_CARD': {
-          const { count } = action.data || {};
-          const playerId = action.playerId;
-        
-          const newGS = this.convertToNewGameState(gameState);
-          const updatedGS = this.newEngine.drawCards(newGS, playerId, count || 1);
-          const converted = this.convertToOldGameState(updatedGS);
-        
-          return {
-            success: true,
-            gameState: converted,
-            logs: [`Drew ${count || 1} card(s)`]
-          };
         }
 
         default:

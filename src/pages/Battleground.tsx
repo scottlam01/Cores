@@ -107,10 +107,13 @@ const Battleground = () => {
     const isFirstTurnForYou = currentPlayer.cardsPlayedThisTurn === 0 && currentPlayer.hand.length > 0;
     const isMainPhase = gameState.phase === GAME_PHASE.MAIN;
   
+    // Offer the mulligan while the saved game state still allows it, so it
+    // can't be used twice (for example by reloading the page).
     if (
       isYourTurn &&
       isMainPhase &&
       isFirstTurnForYou &&
+      currentPlayer.canMulligan === true &&
       !hasMadeDiscardDecisionByPlayerId[currentUser.id] &&
       !hasPromptedDiscardRef.current[currentUser.id]
     ) {
@@ -382,18 +385,12 @@ useEffect(() => {
   const handleCardDiscard = useCallback(async (cardId: number) => {
     if (!gameState || !currentUser) return;
   
+    // One MULLIGAN action swaps the card and draws a replacement.
     await executeAction({
-      type: 'DISCARD_CARD',
+      type: 'MULLIGAN',
       matchId: matchId!,
       playerId: currentUser.id,
       data: { cardId }
-    });
-  
-    await executeAction({
-      type: 'DRAW_CARD',
-      matchId: matchId!,
-      playerId: currentUser.id,
-      data: { count: 1 }
     });
   
     setIsDiscarding(false);
@@ -402,6 +399,18 @@ useEffect(() => {
       [currentUser.id]: true
     }));
   }, [gameState, currentUser, matchId, executeAction]);
+
+  // Turning down the mulligan uses it up, so the offer doesn't come back.
+  const skipMulligan = useCallback(async () => {
+    if (!currentUser) return;
+    setHasMadeDiscardDecisionByPlayerId(prev => ({ ...prev, [currentUser.id]: true }));
+    await executeAction({
+      type: 'MULLIGAN',
+      matchId: matchId!,
+      playerId: currentUser.id,
+      data: { skip: true }
+    });
+  }, [currentUser, matchId, executeAction]);
 
   // Handle end turn
   const handleEndTurn = useCallback(async () => {
@@ -939,7 +948,7 @@ useEffect(() => {
 
     {showOptionalDiscardPrompt && !hasMadeDiscardDecisionByPlayerId[currentUser?.id] && (
       <div className="absolute bottom-40 left-1/2 transform -translate-x-1/2  bg-[#2b2730] border-[3px] border-[#00f0ff] rounded-[16px] shadow-[0_0_12px_rgba(0,240,255,0.5)] bg-opacity-75 p-4 m-4 text-white font-bold text-center z-50">
-        <p className="mb-2">Would you like to discard a card?</p>
+        <p className="mb-2">Mulligan: swap one card for a new draw? (once per game)</p>
         <div className="flex gap-4 justify-center">
           <button
             onClick={() => {
@@ -954,10 +963,7 @@ useEffect(() => {
           <button
             onClick={() => {
               setShowOptionalDiscardPrompt(false);
-              setHasMadeDiscardDecisionByPlayerId(prev => ({
-                ...prev,
-                [currentUser.id]: true
-              }));
+              void skipMulligan();
             }}
             className="px-4 py-2 bg-gray-600 hover:bg-gray-700 rounded"
           >
@@ -1002,10 +1008,7 @@ useEffect(() => {
               onClick={() => {
                 setSelectedCard(null);
                 setIsDiscarding(false);
-                setHasMadeDiscardDecisionByPlayerId(prev => ({
-                  ...prev,
-                  [currentUser.id]: true
-                }));
+                void skipMulligan();
               }}
               disabled={actionLoading}
             >
