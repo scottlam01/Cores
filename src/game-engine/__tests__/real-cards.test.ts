@@ -287,6 +287,44 @@ describe('real card list (supabase/cores-setup.sql)', () => {
     s = await play(s, 'p1', 'Tidal Surge');
     expect(s.player2.hp).toBe(20 - 2 - 3);
   });
+  it('players side by side at the start count as adjacent', async () => {
+    let s = await setup(['Cutting Wind'], ['Meditate']);          // both on 11
+    s = await play(s, 'p1', 'Cutting Wind');
+    expect(s.player2.hp).toBe(18);
+
+    let far = await setup(['Cutting Wind'], ['Meditate']);
+    far.player2.position = 10;                                    // one square gap
+    far = await play(far, 'p1', 'Cutting Wind');
+    expect(far.player2.hp).toBe(20);
+
+    let both = await setup(['Cutting Wind'], ['Meditate']);
+    both.player1.position = 10; both.player2.position = 10;       // 3 apart
+    both = await play(both, 'p1', 'Cutting Wind');
+    expect(both.player2.hp).toBe(20);
+  });
+
+  it('Long Arc counts distance across both tracks', async () => {
+    let near = await setup(['Long Arc'], ['Meditate']);
+    near.player2.position = 10;                                   // 2 apart
+    near = await play(near, 'p1', 'Long Arc');
+    expect(near.player2.hp).toBe(20);
+
+    let far = await setup(['Long Arc'], ['Meditate']);
+    far.player1.position = 8; far.player2.position = 8;           // 7 apart (old check said 0)
+    far = await play(far, 'p1', 'Long Arc');
+    expect(far.player2.hp).toBe(17);
+  });
+
+  it('Boulder Toss sees a barrier placed between the players', async () => {
+    let s = await setup(['Rock Wall', 'Boulder Toss'], ['Meditate']);
+    s = await play(s, 'p1', 'Rock Wall');
+    s = await endTurn(s, 'p1');
+    s = await endTurn(s, 'p2');
+    s.player1.hand = [card('Boulder Toss')];
+    s = await play(s, 'p1', 'Boulder Toss');
+    expect(s.player2.hp).toBe(20 - 3 - 2);
+  });
+
   it('Reactive Current draws only after the opponent attacked', async () => {
     let s = await setup(['Flame Burst'], ['Reactive Current']);
     s = await play(s, 'p1', 'Flame Burst');

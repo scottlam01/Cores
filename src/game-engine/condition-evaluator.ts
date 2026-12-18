@@ -72,14 +72,32 @@ export class ConditionEvaluator {
   }
 
   /**
-   * Check if players are adjacent (distance == 1)
+   * Board layout: each player has their own track, numbered from 0 (their
+   * edge) up to 11 (the centre), and the two 11s touch in the middle. On one
+   * shared line, player 1's square is `position` and player 2's square is
+   * `LAST_SQUARE - position`, so players side by side at 11 and 11 are 1 apart.
    */
-  private checkAdjacent(gameState: GameState, playerId: string): boolean {
+  private static readonly LAST_SQUARE = 23;
+
+  private boardSquare(gameState: GameState, playerId: string, position: number): number {
+    const isPlayer1 = playerId === gameState.player1.id || playerId === 'player1';
+    return isPlayer1 ? position : ConditionEvaluator.LAST_SQUARE - position;
+  }
+
+  /** Steps from one player to the other along the board (1 = side by side). */
+  private distanceBetween(gameState: GameState, playerId: string): number {
     const player = this.getPlayer(gameState, playerId);
     const opponent = this.getOpponent(gameState, playerId);
-    
-    const distance = Math.abs(player.position - opponent.position);
-    return distance === 1;
+    return Math.abs(
+      this.boardSquare(gameState, player.id, player.position) -
+      this.boardSquare(gameState, opponent.id, opponent.position));
+  }
+
+  /**
+   * Check if players are adjacent (side by side, distance 1)
+   */
+  private checkAdjacent(gameState: GameState, playerId: string): boolean {
+    return this.distanceBetween(gameState, playerId) === 1;
   }
 
   /**
@@ -106,11 +124,7 @@ export class ConditionEvaluator {
    * Check if players are at least the specified distance apart
    */
   private checkMinimumDistance(gameState: GameState, playerId: string, minDistance: number): boolean {
-    const player = this.getPlayer(gameState, playerId);
-    const opponent = this.getOpponent(gameState, playerId);
-    
-    const distance = Math.abs(player.position - opponent.position);
-    return distance >= minDistance;
+    return this.distanceBetween(gameState, playerId) >= minDistance;
   }
 
   /**
@@ -120,13 +134,17 @@ export class ConditionEvaluator {
     const player = this.getPlayer(gameState, playerId);
     const opponent = this.getOpponent(gameState, playerId);
     
-    const minPos = Math.min(player.position, opponent.position);
-    const maxPos = Math.max(player.position, opponent.position);
-    
-    // Check for barriers between the positions (exclusive of player positions)
-    return gameState.board.barrier_tokens.some((barrier: BarrierToken) => 
-      barrier.position > minPos && barrier.position < maxPos
-    );
+    const a = this.boardSquare(gameState, player.id, player.position);
+    const b = this.boardSquare(gameState, opponent.id, opponent.position);
+    const lo = Math.min(a, b);
+    const hi = Math.max(a, b);
+
+    // A barrier is placed on its owner's square, on the owner's track, so it
+    // counts as between the players while it sits from one player to the other.
+    return gameState.board.barrier_tokens.some((barrier: BarrierToken) => {
+      const square = this.boardSquare(gameState, barrier.owner, barrier.position);
+      return square >= lo && square <= hi;
+    });
   }
 
   /**
