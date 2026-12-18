@@ -200,7 +200,7 @@ const player2Element = match.player2_element || 'EARTH'; // Default to EARTH if 
 
       if (deck1.length === 0 || deck2.length === 0) {
         console.error('Failed to create decks:', { deck1Length: deck1.length, deck2Length: deck2.length });
-        return { success: false, error: 'Failed to create player decks' };
+        return { success: false, error: 'Could not load the cards for one of the chosen elements' };
       }
 
       // Initialize game state
@@ -522,11 +522,14 @@ const player2Element = match.player2_element || 'EARTH'; // Default to EARTH if 
 
       if (error) {
         console.error('Database error fetching cards:', error);
-        return this.createMockDeck(element);
+        return [];
       }
 
+      // No placeholder decks: an element with no cards in the database
+      // stops the match from starting, so a missing card list is obvious.
       if (!elementCards || elementCards.length === 0) {
-        return this.createMockDeck(element);
+        console.error(`No ${element} cards in the database. Run supabase/cores-setup.sql (or add-shadow-lightning.sql).`);
+        return [];
       }
 
       // Get effects for these cards
@@ -555,82 +558,8 @@ const player2Element = match.player2_element || 'EARTH'; // Default to EARTH if 
       return deck;
     } catch (error) {
       console.error('Error creating deck:', error);
-      return this.createMockDeck(element);
+      return [];
     }
-  }
-
-  /**
-   * Create mock deck for testing
-   */
-  private createMockDeck(element: 'WATER' | 'EARTH' | 'FIRE' | 'AIR' | 'SHADOW' | 'LIGHTNING'): Card[] {
-
-    // For mock data, we'll just return 15 cards based on element
-    // In the real implementation, all 15 unique cards would be fetched from DB
-    let deck: Card[] = [];
-    
-    if (element === 'WATER') {
-      // Return a simplified mock deck of 15 water cards
-      deck = Array(15).fill(null).map((_, index) => ({
-        id: 16 + index,
-        name: `Water Card ${index + 1}`,
-        element: 'WATER' as const,
-        description: 'Mock water card',
-        effects: []
-      }));
-    } else if (element === 'EARTH') {
-      // Return a simplified mock deck of 15 earth cards
-      deck = Array(15).fill(null).map((_, index) => ({
-        id: 31 + index,
-        name: `Earth Card ${index + 1}`,
-        element: 'EARTH' as const,
-        description: 'Mock earth card',
-        effects: []
-      }));
-    } else if (element === 'FIRE') {
-      // Return a simplified mock deck of 15 fire cards
-      deck = Array(15).fill(null).map((_, index) => ({
-        id: 1 + index,
-        name: `Fire Card ${index + 1}`,
-        element: 'FIRE' as const,
-        description: 'Mock fire card',
-        effects: []
-      }));
-    } else if (element === 'AIR') {
-      // Return a simplified mock deck of 15 air cards
-      deck = Array(15).fill(null).map((_, index) => ({
-        id: 46 + index,
-        name: `Air Card ${index + 1}`,
-        element: 'AIR' as const,
-        description: 'Mock air card',
-        effects: []
-      }));
-    } else if (element === 'SHADOW') {
-      // Return a simplified mock deck of 15 shadow cards
-      return Array.from({ length: 15 }, (_, index) => ({
-        id: 400 + index + 1,
-        name: `Shadow Card ${index + 1}`,
-        element: 'SHADOW' as const,
-        description: 'Mock shadow card',
-        effects: []
-      }));
-    } else if (element === 'LIGHTNING') {
-      // Return a simplified mock deck of 15 lightning cards
-      return Array.from({ length: 15 }, (_, index) => ({
-        id: 500 + index + 1,
-        name: `Lightning Card ${index + 1}`,
-        element: 'LIGHTNING' as const,
-        description: 'Mock lightning card',
-        effects: []
-      }));
-    }
-
-    // Shuffle deck
-    for (let i = deck.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [deck[i], deck[j]] = [deck[j], deck[i]];
-    }
-
-    return deck;
   }
 
   /**
