@@ -504,7 +504,7 @@ INSERT INTO public.card_effects (card_id, execution_order, type, target, effect_
   (28, 1, 'HEAL', 'SELF', 2, NULL, NULL),
   (28, 2, 'SHOVE', 'OPPONENT', 1, NULL, NULL),
   (29, 1, 'SIGNATURE', 'SELF', NULL, NULL, '{"description": "Your next card this turn gains: \"SHOVE 2.\""}'),
-  (30, 1, 'DEAL', 'OPPONENT', 2, NULL, NULL),
+  (30, 1, 'DEAL', 'OPPONENT', 2, NULL, '{"plusPerCardInHand": 1}'),
   (31, 1, 'DEAL', 'OPPONENT', 2, NULL, NULL),
   (32, 1, 'SHOVE', 'OPPONENT', 2, NULL, NULL),
   (33, 1, 'GAIN', 'SELF', 2, NULL, '{"onBreak": {"type": "DEAL_DAMAGE", "value": 1, "target": "OPPONENT"}}'),

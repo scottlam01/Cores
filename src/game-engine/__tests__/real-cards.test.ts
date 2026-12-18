@@ -281,6 +281,12 @@ describe('real card list (supabase/cores-setup.sql)', () => {
     s = await play(s, 'p2', 'Stone Fist'); // 2 halved to 1
     expect(s.player1.hp).toBe(20 - 1);
   });
+  it('Tidal Surge deals 2 plus 1 for each other card in hand', async () => {
+    let s = await setup(['Tidal Surge'], ['Meditate']);
+    s.player1.hand = [card('Tidal Surge'), card('Meditate'), card('Drench'), card('Undertow')];
+    s = await play(s, 'p1', 'Tidal Surge');
+    expect(s.player2.hp).toBe(20 - 2 - 3);
+  });
   it('Reactive Current draws only after the opponent attacked', async () => {
     let s = await setup(['Flame Burst'], ['Reactive Current']);
     s = await play(s, 'p1', 'Flame Burst');

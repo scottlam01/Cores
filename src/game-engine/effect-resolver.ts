@@ -197,8 +197,17 @@ export class EffectResolver {
    * DEAL_DAMAGE implementation
    */
   private async executeDealDamage(step: EffectStep, gameState: GameState, playerId: string, logs: string[]): Promise<void> {
-    const damage = step.value || 1;
+    let damage = step.value || 1;
     const target = step.target || 'OPPONENT';
+
+    // Tidal Surge: +N damage for each other card in your hand. The played
+    // card has already left the hand, so hand.length counts the others.
+    const perCard = Number(step.modifiers?.plusPerCardInHand ?? 0);
+    if (perCard > 0) {
+      const handSize = this.getPlayer(gameState, playerId).hand.length;
+      damage += perCard * handSize;
+      logs.push(`+${perCard * handSize} damage from ${handSize} other card${handSize !== 1 ? 's' : ''} in hand`);
+    }
     
     const targets = this.resolveTargets(target, gameState, playerId);
     
