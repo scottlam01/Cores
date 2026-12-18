@@ -75,6 +75,9 @@ export interface GameState {
   // Board and effects
   board: BoardState;
   activeEffects: Status[];
+  // Turns on which each player played a card that damages the opponent.
+  // Read by "If opponent played damage last turn".
+  damagePlays?: { playerId: string; turn: number }[];
   
   // Legacy compatibility
   field: any;

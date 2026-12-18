@@ -106,9 +106,9 @@ describe('real card list (supabase/cores-setup.sql)', () => {
     return r.gameState;
   }
 
-  it('has 60 cards, 15 per element, each with at least one effect', () => {
-    expect(CARDS).toHaveLength(60);
-    for (const el of ['FIRE', 'WATER', 'EARTH', 'AIR']) {
+  it('has 90 cards, 15 per element, each with at least one effect', () => {
+    expect(CARDS).toHaveLength(90);
+    for (const el of ['FIRE', 'WATER', 'EARTH', 'AIR', 'SHADOW', 'LIGHTNING']) {
       expect(CARDS.filter(c => c.element === el)).toHaveLength(15);
     }
     expect(CARDS.filter(c => !c.effects?.length)).toEqual([]);
@@ -173,5 +173,109 @@ describe('real card list (supabase/cores-setup.sql)', () => {
     s = await play(s, 'p2', 'Stone Fist');
     expect(s.player1.armor).toBe(0);
     expect(s.player1.hp).toBe(20);
+  });
+  // Shadow and Lightning (new in Dec 2026)
+  it('Soul Rend costs 3 HP and deals 6', async () => {
+    const s = await play(await setup(['Soul Rend'], ['Meditate']), 'p1', 'Soul Rend');
+    expect(s.player1.hp).toBe(17);
+    expect(s.player2.hp).toBe(14);
+  });
+
+  it('Soul Rend\'s HP cost ignores your own armor', async () => {
+    const s0 = await setup(['Soul Rend'], ['Meditate']);
+    s0.player1.armor = 5;
+    const s = await play(s0, 'p1', 'Soul Rend');
+    expect(s.player1.hp).toBe(17);
+  });
+
+  it('Reaper\'s Mark only hits hard when the opponent is at 8 HP or less', async () => {
+    let s = await play(await setup(["Reaper's Mark"], ['Meditate']), 'p1', "Reaper's Mark");
+    expect(s.player2.hp).toBe(19);
+    const low = await setup(["Reaper's Mark"], ['Meditate']);
+    low.player2.hp = 8;
+    s = await play(low, 'p1', "Reaper's Mark");
+    expect(s.player2.hp).toBe(3);
+  });
+
+  it('Dark Offering costs 2 HP and adds 3 damage to the next card', async () => {
+    let s = await setup(['Dark Offering', 'Blood Pact'], ['Meditate']);
+    s = await play(s, 'p1', 'Dark Offering');
+    expect(canStillPlayThisTurn(s, 'player1')).toBe(true);
+    s = await play(s, 'p1', 'Blood Pact');      // 4 + 3 to Bob; Alice loses 2 + 2
+    expect(s.player2.hp).toBe(13);
+    expect(s.player1.hp).toBe(16);
+  });
+
+  it('Wither makes the next card heal 2', async () => {
+    const s0 = await setup(['Wither', 'Blood Pact'], ['Meditate']);
+    s0.player1.hp = 10;
+    let s = await play(s0, 'p1', 'Wither');
+    s = await play(s, 'p1', 'Blood Pact');      // lose 2, heal 2
+    expect(s.player1.hp).toBe(10);
+    expect(s.player2.hp).toBe(15);
+  });
+
+  it('Chain Lightning hits three times, so Dampened only halves the first hit', async () => {
+    let s = await setup(['Drench'], ['Chain Lightning']);
+    s = await play(s, 'p1', 'Drench');
+    s = await endTurn(s, 'p1');
+    s.player2.hand = [card('Chain Lightning')];
+    s = await play(s, 'p2', 'Chain Lightning'); // 0 + 1 + 1
+    expect(s.player1.hp).toBe(18);
+  });
+
+  it('Counterstrike deals 4 after the opponent attacked, 1 otherwise', async () => {
+    let s = await setup(['Flame Burst'], ['Counterstrike']);
+    s = await play(s, 'p1', 'Flame Burst');
+    s = await endTurn(s, 'p1');
+    s.player2.hand = [card('Counterstrike')];
+    s = await play(s, 'p2', 'Counterstrike');
+    expect(s.player1.hp).toBe(20 - 1 - 4);    // Flame Burst self-damage, then 4
+
+    let q = await setup(['Meditate'], ['Counterstrike']);
+    q = await play(q, 'p1', 'Meditate');
+    q = await endTurn(q, 'p1');
+    q.player2.hand = [card('Counterstrike')];
+    q = await play(q, 'p2', 'Counterstrike');
+    expect(q.player1.hp).toBe(19);
+  });
+
+  it('Lightning Rod hits back for 2 when its armor breaks', async () => {
+    let s = await setup(['Lightning Rod'], ['Stone Fist']);
+    s = await play(s, 'p1', 'Lightning Rod');
+    expect(s.player1.armor).toBe(2);
+    s = await endTurn(s, 'p1');
+    s.player2.hand = [card('Stone Fist')];
+    s = await play(s, 'p2', 'Stone Fist');
+    expect(s.player1.armor).toBe(0);
+    expect(s.player2.hp).toBe(18);
+  });
+
+  it('Paralyze stops the opponent moving on their next turn', async () => {
+    let s = await setup(['Paralyze'], ['Furious Charge']);
+    s = await play(s, 'p1', 'Paralyze');
+    s = await endTurn(s, 'p1');
+    const before = s.player2.position;
+    s.player2.hand = [card('Furious Charge')];
+    s = await play(s, 'p2', 'Furious Charge');
+    expect(s.player2.position).toBe(before);
+  });
+
+  it('Rapid Fire lets you play another card this turn', async () => {
+    let s = await setup(['Rapid Fire', 'Static Jab'], ['Meditate']);
+    s = await play(s, 'p1', 'Rapid Fire');
+    expect(canStillPlayThisTurn(s, 'player1')).toBe(true);
+    s.player1.hand = [card('Ball Lightning')];
+    s = await play(s, 'p1', 'Ball Lightning');
+    expect(s.player2.hp).toBeLessThanOrEqual(18);
+    expect(canStillPlayThisTurn(s, 'player1')).toBe(false);
+  });
+  it('Reactive Current draws only after the opponent attacked', async () => {
+    let s = await setup(['Flame Burst'], ['Reactive Current']);
+    s = await play(s, 'p1', 'Flame Burst');
+    s = await endTurn(s, 'p1');
+    s.player2.hand = [card('Reactive Current')];
+    s = await play(s, 'p2', 'Reactive Current');
+    expect(s.player2.hand).toHaveLength(1);
   });
 });

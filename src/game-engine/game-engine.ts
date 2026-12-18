@@ -160,6 +160,15 @@ export class GameEngine {
       throw new Error(`Failed to resolve card effects: ${resolvedResult.logs.join(', ')}`);
     }
     
+    // Remember damaging plays for "If opponent played damage last turn"
+    const dealsDamage = card.effect_steps.some(
+      step => step.type === 'DEAL_DAMAGE' && step.target !== 'SELF');
+    if (dealsDamage) {
+      const recent = (resolvedResult.gameState.damagePlays ?? [])
+        .filter(p => p.turn >= gameState.turnNumber - 2);
+      resolvedResult.gameState.damagePlays = [...recent, { playerId: currentPlayer.id, turn: gameState.turnNumber }];
+    }
+
     // Process card play (increment action counter)
     const finalGameState = this.turnManager.processCardPlay(resolvedResult.gameState, card.extra_play || false);
     

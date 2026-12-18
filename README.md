@@ -1,6 +1,6 @@
 # Cores
 
-Cores is a two-player elemental card battler that runs in the browser. Each player picks an element (Fire, Water, Earth or Air), draws from a 15-card deck, and tries to win by bringing the other player's HP to 0 or pushing them off their end of the battlefield. You can play live against another person or against a built-in bot.
+Cores is a two-player elemental card battler that runs in the browser. Each player picks one of six elements (Fire, Water, Earth, Air, Shadow or Lightning), draws from a 15-card deck, and tries to win by bringing the other player's HP to 0 or pushing them off their end of the battlefield. You can play live against another person or against a built-in bot.
 
 It started as a 2025 university capstone built by a team of students. This repository is my continuation of it: I moved it onto my own accounts, rebuilt the database, fixed the game engine's long-standing bugs, and added tests and a solo mode.
 
@@ -8,7 +8,7 @@ It started as a 2025 university capstone built by a team of students. This repos
 
 - Live multiplayer: create or join a match from the lobby, and moves sync through Supabase Realtime.
 - A bot opponent: "Play vs Bot" starts a match against CoreBot, which plays random legal cards. You can play solo or test changes without a second account.
-- Cards defined as data: all 60 cards and their 101 effects live in the database. The engine reads each effect (damage, armor, movement, shove, status, draw, signature bonus) and runs them in order, so adding a card doesn't need new code.
+- Cards defined as data: all 90 cards and their 163 effects live in the database. The engine reads each effect (damage, armor, movement, shove, status, draw, signature bonus) and runs them in order, so adding a card doesn't need new code.
 - Statuses that last: Dampened and the other statuses carry across turns and wear off when their time is up.
 - Google sign-in through Supabase Auth.
 
@@ -18,7 +18,7 @@ It started as a 2025 university capstone built by a team of students. This repos
 |------|-------|
 | Front end | React 19, TypeScript (strict), Vite, Tailwind CSS v4, React Router |
 | Back end | Supabase: Postgres, Auth (Google), Realtime, Row Level Security |
-| Testing | Vitest (41 tests), ESLint, `tsc --noEmit` |
+| Testing | Vitest (52 tests), ESLint, `tsc --noEmit` |
 | Hosting | Vercel (planned) |
 
 ## Running it locally
@@ -29,7 +29,7 @@ You need Node.js 18 or newer and a free Supabase project.
    ```bash
    npm install
    ```
-2. Set up the database. In the Supabase dashboard, open the SQL Editor, paste in `supabase/cores-setup.sql` and run it. It creates the tables, security rules, functions, the bot account and all 60 cards. To start over, run `supabase/cores-reset.sql` first.
+2. Set up the database. In the Supabase dashboard, open the SQL Editor, paste in `supabase/cores-setup.sql` and run it. It creates the tables, security rules, functions, the bot account and all 90 cards. To start over, run `supabase/cores-reset.sql` first.
 3. Turn on Google sign-in.
    - In Google Cloud Console, create an OAuth client of type "Web application". Add `https://<your-project-ref>.supabase.co/auth/v1/callback` as a redirect URI and `http://localhost:3000` as a JavaScript origin.
    - In Supabase, go to Authentication > Providers > Google and paste in the client ID and secret.
@@ -86,7 +86,7 @@ The engine has two state formats. The database and UI use an older shape, and th
 ## Known limitations
 
 - The game trusts the browser. Game logic runs on the player's machine, so a determined player could edit their own match state. Fixing this means moving the engine into a Supabase Edge Function or database function, and it's the biggest fix still to do.
-- Shadow and Lightning show up in the UI but don't have real decks yet. Their cards were lost from the original project, and I'm writing new ones.
+- The original Shadow and Lightning cards were lost with the old database. The 30 cards in those decks now are new, written in December 2026.
 - A few card effects are unfinished. Calm Waters' signature status does nothing yet, and Tidal Surge doesn't scale with hand size.
 - Bot matches aren't saved to match history.
 

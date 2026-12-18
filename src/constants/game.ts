@@ -11,7 +11,7 @@ export const TURN_DURATION = 60; // seconds
 // browser plays its turns.
 export const BOT_USER_ID = '00000000-0000-4000-8000-000000000b07';
 export const BOT_THINK_MS = 1500;
-export const BOT_ELEMENTS = ['FIRE', 'WATER', 'EARTH', 'AIR'] as const;
+export const BOT_ELEMENTS = ['FIRE', 'WATER', 'EARTH', 'AIR', 'SHADOW', 'LIGHTNING'] as const;
 
 // Match status constants
 export const MATCH_STATUS = {

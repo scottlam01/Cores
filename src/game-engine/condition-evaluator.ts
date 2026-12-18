@@ -98,13 +98,8 @@ export class ConditionEvaluator {
     const lastTurn = gameState.turnNumber - 1;
     
     // Check effect log for damage effects from opponent on last turn
-    const damageEffects = gameState.effectLog.filter(logEntry => 
-      logEntry.turn === lastTurn &&
-      logEntry.playerId === opponent.id &&
-      (logEntry.effectType === 'DEAL' || logEntry.effectType === 'DEAL_DAMAGE') 
-    );
-    
-    return damageEffects.length > 0;
+    return (gameState.damagePlays ?? []).some(
+      play => play.turn === lastTurn && play.playerId === opponent.id);
   }
 
   /**

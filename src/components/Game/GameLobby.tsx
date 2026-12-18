@@ -234,7 +234,7 @@ export function GameLobby({ currentUser }: GameLobbyProps) {
     WATER: 'Balanced healing and defense.',
     AIR: 'Fast movement and evasion.',
     EARTH: 'Strong defense and control.',
-    SHADOW: 'Disruptive and tricky tactics.',
+    SHADOW: 'Trade your own health for big hits.',
     LIGHTNING: 'Quick, repeated light strikes.',
   };
 
@@ -528,7 +528,7 @@ export function GameLobby({ currentUser }: GameLobbyProps) {
                 WATER: 'Balanced healing and defense.',
                 AIR: 'Fast movement and evasion.',
                 EARTH: 'Strong defense and control.',
-                SHADOW: 'Disruptive and tricky tactics.',
+                SHADOW: 'Trade your own health for big hits.',
                 LIGHTNING: 'Quick, repeated light strikes.',
               };
               

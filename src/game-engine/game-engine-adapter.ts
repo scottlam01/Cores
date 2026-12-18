@@ -582,7 +582,8 @@ export class GameEngineAdapter {
         activeEffects: newGameState.activeEffects,
         pending_next_card_modifiers: newGameState.pending_next_card_modifiers,
         action_limit: newGameState.action_limit,
-        actions_used: newGameState.actions_used
+        actions_used: newGameState.actions_used,
+        damage_plays: newGameState.damagePlays ?? []
       },
 
       // Legacy fields for compatibility
@@ -642,6 +643,7 @@ export class GameEngineAdapter {
         })) || []
       },
       activeEffects: (oldGameState.engine?.activeEffects ?? []) as NewGameState['activeEffects'],
+      damagePlays: oldGameState.engine?.damage_plays ?? [],
 
       // Legacy compatibility
       field: oldGameState.field,

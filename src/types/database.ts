@@ -131,6 +131,7 @@ export interface GameState {
     pending_next_card_modifiers: unknown[];
     action_limit: number;
     actions_used: number;
+    damage_plays?: { playerId: string; turn: number }[];
   };
   lastPlayedCards?: {                // Track last played card for each player
     player1?: Card;
