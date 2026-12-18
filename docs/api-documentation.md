@@ -13,7 +13,7 @@
 The Cores frontend interacts with a Supabase backend that provides:
 - PostgreSQL database for game state persistence
 - Real-time subscriptions for multiplayer gameplay
-- Authentication services (currently bypassed for testing)
+- Authentication with Google sign-in
 - RESTful API through Supabase client
 
 ### Base Configuration
@@ -31,63 +31,65 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey)
 ## Authentication
 
 ### Overview
-Our application uses **Supabase Authentication** to manage user sign-ups and sign-ins with a third party provider, **Google**.
+Our application uses **Supabase Authentication** to manage user sign-ups and sign-ins with a third party provider, **Google**. Email sign-in is turned off.
 
 ### How It Works
 
-When a new user signs up or logs in with **Google**:
+When a player signs in with **Google** for the first time:
 
 - Supabase creates an entry in the `auth.users` table.
-- A trigger function called `handle_new_user()` automatically runs after a new auth user is created.
+- The app sends them to the profile setup screen, where they pick a username and an avatar.
+- Saving that screen creates their row in our `users` table with an upsert (`userService.updateUsername`, then `userService.updateAvatar` in `src/services/supabase.ts`).
+
+There's no `handle_new_user()` trigger any more. The 2025 version had one, but the current setup script (`supabase/cores-setup.sql`) creates the profile from the app instead.
 
 ### Trigger Function Behavior
 
-The `handle_new_user` trigger inserts a record into our custom `users` table, which links the Supabase `auth.users` table to our app’s user system.
+One trigger links the two tables: `on_auth_user_deleted`. When an account is deleted from `auth.users`, `delete_profile_for_auth_user()` removes the matching `users` row. Matches that player hosted go with it, and matches they joined keep going with their name unlinked.
 
 #### User Fields:
 
 - `id`: Matches the `auth.users.id` UUID.
-- `username`: Initially genearted in the format, `user_<first_8_characters_of_user_id>`, logic below:
-
-```sql
-COALESCE(
-  NEW.raw_user_meta_data->>'username',
-  'user_' || substr(NEW.id::text, 1, 8)
-)
+- `username`: Chosen on the profile setup screen. 1 to 50 characters, no spaces, and unique.
+- `avatar`: One of `water`, `fire`, `air`, `earth`, `lightning` or `shadow`.
+- `is_bot`: `true` only for the built-in bot opponent (id `00000000-0000-4000-8000-000000000b07`).
 
 ### Test Users
-```typescript
-const TEST_USERS = [
-  { id: '11111111-1111-1111-1111-111111111111', username: 'TestPlayer1' },
-  { id: '22222222-2222-2222-2222-222222222222', username: 'TestPlayer2' }
-]
-```
+There are no fixed test users any more. To play without a second account, create a match against the bot from the lobby.
 
 ## Game Service API
+
+All of these live on `gameService` in `src/services/game-service.ts`. They don't throw. Each one returns an object with `success`, and `error` holds a message when something goes wrong.
 
 ### Match Management
 
 #### Create Match
 ```typescript
-async createMatch(userId: string, element: Element): Promise<Match>
+async createMatch(playerId: string, element?: Element): Promise<{ success: boolean; match?: Match; error?: string }>
 ```
 Creates a new match and sets the player as player1.
 
 **Parameters:**
-- `userId`: The ID of the user creating the match
+- `playerId`: The ID of the user creating the match
 - `element`: The element chosen by the player
 
-**Returns:** The created match object
+**Returns:** The created match, or an error message
+
+#### Create Bot Match
+```typescript
+async createBotMatch(playerId: string, element?: Element): Promise<{ success: boolean; match?: Match; error?: string }>
+```
+Creates a match against the bot and starts it straight away. The bot picks a random element.
 
 #### Join Match
 ```typescript
-async joinMatch(matchId: string, userId: string, element: Element): Promise<Match>
+async joinMatch(matchId: string, playerId: string, element?: Element): Promise<{ success: boolean; match?: Match; error?: string }>
 ```
 Joins an existing match as player2 and starts the game.
 
 **Parameters:**
 - `matchId`: The ID of the match to join
-- `userId`: The ID of the user joining
+- `playerId`: The ID of the user joining
 - `element`: The element chosen by the joining player
 
 #### Get Available Matches
@@ -100,21 +102,24 @@ Retrieves all matches waiting for a second player.
 
 #### Get Match
 ```typescript
-async getMatch(matchId: string): Promise<Match>
+async getMatchDetails(matchId: string): Promise<Match | null>
 ```
-Retrieves a specific match by ID.
+Retrieves a specific match by ID, through the `get_match_details` database function. If both players are in but the game hasn't started, it starts it.
 
 ### Game Actions
 
 #### Play Card
 ```typescript
-async playCard(
-  matchId: string, 
-  playerId: string, 
-  cardId: number
-): Promise<void>
+async executeAction(action: GameAction): Promise<{ success: boolean; gameState?: GameState; logs?: string[]; error?: string }>
+
+await gameService.executeAction({
+  type: 'PLAY_CARD',
+  matchId,
+  playerId,
+  data: { cardId }
+})
 ```
-Plays a card from the player's hand.
+Every move goes through `executeAction`. It loads the saved game state, runs the move through the game engine, saves the new state and broadcasts it to the other player. A card play is also written to `match_history` by the `play_card` database function.
 
 **Parameters:**
 - `matchId`: The match ID
@@ -123,23 +128,29 @@ Plays a card from the player's hand.
 
 #### End Turn
 ```typescript
-async endTurn(matchId: string, playerId: string): Promise<void>
+await gameService.executeAction({ type: 'END_TURN', matchId, playerId })
 ```
 Ends the current player's turn.
 
 #### Forfeit Match
 ```typescript
-async forfeitMatch(matchId: string, playerId: string): Promise<void>
+await gameService.executeAction({ type: 'FORFEIT', matchId, playerId })
 ```
 Forfeits the match, declaring the other player as winner.
+
+#### Mulligan
+```typescript
+await gameService.executeAction({ type: 'MULLIGAN', matchId, playerId, data: { cardId } })
+```
+Swaps one card in the starting hand for a new one. Allowed once per game, before your first card.
 
 ### Card Data
 
 #### Get All Cards
 ```typescript
-async getAllCards(): Promise<Card[]>
+async getAllCards(): Promise<{ data: Card[] | null; error: any }>
 ```
-Retrieves all available cards with their effects.
+Retrieves all available cards with their effects. This one is on `cardService` in `src/services/supabase.ts`. Decks are built separately: `createDeck` in the game service loads one element's cards straight from the `cards` table.
 
 **Returns:** Array of card objects with nested effects
 
@@ -147,35 +158,25 @@ Retrieves all available cards with their effects.
 
 ### Match Updates Subscription
 ```typescript
-subscribeToMatch(
-  matchId: string,
-  callback: (payload: RealtimePostgresChangesPayload<Match>) => void
-): RealtimeChannel
+subscribeToMatch(matchId: string, onUpdate: (payload: any) => void): void
+unsubscribeFromMatch(): void
 ```
 
-Subscribe to real-time updates for a specific match.
+Subscribe to real-time updates for a specific match. The service listens on the channel `match:<matchId>` for two things: `game_action` broadcasts sent after each move, and database updates to that row of `matches`. It keeps one channel open at a time, so subscribing to a new match closes the old one.
 
 **Example:**
 ```typescript
-const channel = gameService.subscribeToMatch(matchId, (payload) => {
-  if (payload.eventType === 'UPDATE') {
-    setMatch(payload.new)
-  }
+gameService.subscribeToMatch(matchId, (payload) => {
+  // payload.new holds the updated match row for database updates
+  void refreshMatch()
 })
 
 // Cleanup
-channel.unsubscribe()
+gameService.unsubscribeFromMatch()
 ```
 
 ### Match History Subscription
-```typescript
-subscribeToMatchHistory(
-  matchId: string,
-  callback: (payload: RealtimePostgresChangesPayload<MatchHistory>) => void
-): RealtimeChannel
-```
-
-Subscribe to match history events for replay and logging.
+There's no subscription for match history. Card plays are saved to the `match_history` table as they happen. Bot moves aren't saved, because the bot has no sign-in account.
 
 ## Database Schema
 
@@ -185,8 +186,10 @@ Subscribe to match history events for replay and logging.
 ```typescript
 interface User {
   id: string                // UUID
-  auth_user_id: string     // Reference to auth.users
+  auth_user_id: string     // Same as id (kept for older code)
   username: string         // Display name
+  avatar?: string          // water, fire, air, earth, lightning or shadow
+  is_bot: boolean          // true only for the bot opponent
   created_at: string       // Timestamp
   last_active: string      // Timestamp
 }
@@ -215,8 +218,9 @@ interface Match {
 interface Card {
   id: number               // Card ID
   name: string            // Card name
-  element: Element        // FIRE, WATER, AIR, EARTH
+  element: Element        // FIRE, WATER, AIR, EARTH, SHADOW, LIGHTNING
   description: string     // Card description
+  extra_play: boolean     // Lets you play another card this turn
   effects?: CardEffect[]  // Related effects
 }
 ```
@@ -226,13 +230,12 @@ interface Card {
 interface CardEffect {
   id: number
   card_id: number
-  type: EffectType
-  target?: EffectTarget
+  type: EffectType          // MOVE, DEAL, HEAL, SHOVE, DRAW, DISCARD, LOSE, GAIN, APPLY, PLACE, DESTROY, SIGNATURE, EXTRA_PLAY
+  target?: EffectTarget     // SELF, OPPONENT or BOTH
   effect_value?: number
-  direction?: Direction
   execution_order: number
-  condition?: string
-  additional_data?: string
+  condition?: string        // e.g. "If adjacent", "If opponent HP ≤ 10"
+  additional_data?: string  // JSON text: direction, status, signature bonus and so on
 }
 ```
 
@@ -251,6 +254,13 @@ interface GameState {
   fusionHistory: FusionRecord[]
   turnTimer: TurnTimerState
   effectLog: EffectLogEntry[]
+  engine?: {                       // game engine state saved between moves
+    activeEffects: unknown[]       // statuses such as Dampened
+    pending_next_card_modifiers: unknown[]  // signature bonuses waiting for your next card
+    action_limit: number           // plays allowed this turn
+    actions_used: number           // plays used this turn
+    damage_plays?: { playerId: string; turn: number }[]  // for "if the opponent attacked last turn"
+  }
 }
 ```
 
@@ -261,13 +271,14 @@ interface PlayerState {
   username: string
   hp: number
   maxHp: number
-  position: number              // 0-11 on battlefield
+  position: number              // 0-11 on your own track (11 = centre)
   hand: Card[]
   deck: Card[]
   discard: Card[]
   armor: number
   cardsPlayedThisTurn: number
   canPlayAdditionalCards: boolean
+  canMulligan?: boolean         // true until the mulligan is used or skipped
   signatureActive?: SignatureEffect
   fusionPenalty?: boolean
 }
@@ -277,33 +288,26 @@ interface PlayerState {
 
 ### Common Error Codes
 
-| Code | Description | Resolution |
+There are no error codes. The service returns `success: false` with a plain message in `error`. The messages you're most likely to see:
+
+| Message | Description | Resolution |
 |------|-------------|------------|
-| `MATCH_NOT_FOUND` | Match ID doesn't exist | Verify match ID |
-| `NOT_YOUR_TURN` | Attempting action out of turn | Wait for your turn |
-| `INVALID_CARD` | Card not in hand or invalid | Check card availability |
-| `MATCH_FULL` | Attempting to join full match | Find another match |
-| `INVALID_ACTION` | Action not allowed in current state | Check game phase |
+| `No active match` | No match is open in the service | Open the match page first |
+| `Match not found` | Match ID doesn't exist | Verify match ID |
+| `No actions remaining (1/1)` | You've used your plays this turn | End your turn |
+| `Card not found in hand` | Card not in hand or invalid | Check card availability |
+| `Could not load the cards for one of the chosen elements` | That element has no cards in the database | Run `supabase/cores-setup.sql` |
 
 ### Error Response Format
 ```typescript
-interface GameError {
-  code: string
-  message: string
-  context?: any
-}
+{ success: false, error: string }
 ```
 
 ### Example Error Handling
 ```typescript
-try {
-  await gameService.playCard(matchId, playerId, cardId)
-} catch (error) {
-  if (error.code === 'NOT_YOUR_TURN') {
-    showNotification("It's not your turn!")
-  } else {
-    showNotification("An error occurred: " + error.message)
-  }
+const result = await gameService.executeAction({ type: 'PLAY_CARD', matchId, playerId, data: { cardId } })
+if (!result.success) {
+  showNotification("That move didn't work: " + result.error)
 }
 ```
 
@@ -332,10 +336,10 @@ All TypeScript type definitions are available in:
    }, [matchId])
    ```
 
-3. **Validate game state on client**
-   - Don't trust client-side state completely
-   - Server should validate all actions
-   - Use optimistic updates carefully
+3. **Remember the browser decides each move**
+   - The game engine runs in the player's browser, and the result is saved straight to the database
+   - Database rules stop players editing other people's matches, but not their own match state
+   - Moving the engine into a Supabase Edge Function would let the server check every move
 
 4. **Handle loading and error states**
    ```typescript

@@ -5,6 +5,9 @@
 - [Water Cards](#water-cards-)
 - [Earth Cards](#earth-cards-)
 - [Air Cards](#air-cards-)
+- [Shadow Cards](#shadow-cards-)
+- [Lightning Cards](#lightning-cards-)
+- [Quick Reference Tables](#quick-reference-tables)
 
 ---
 
@@ -199,7 +202,7 @@
 
 ### 15. Patient Defense
 - **Effect**: GAIN 1 Armor for each card in your hand. When this Armor breaks, DEAL X DAMAGE to the Opponent, where X is half the Armor gained (rounded up).
-- **Strategy**: Scales with hand size. Maximum 5 armor, 3 retaliation damage.
+- **Strategy**: Scales with hand size. The card itself leaves your hand first, so the most you can get is 4 armor and 2 damage back.
 
 ---
 
@@ -268,28 +271,166 @@
 
 ---
 
+## Shadow Cards 
+*Theme: Trade your own health for big hits. Strong finishers, weak defence.*
+
+### 1. Blood Pact
+- **Effect**: LOSE 2 HP. DEAL 4 DAMAGE to Opponent.
+- **Strategy**: Pay 2 HP for 4 damage. Best when you're ahead on health.
+
+### 2. Grave Whisper
+- **Effect**: DRAW 2 cards. LOSE 1 HP.
+- **Strategy**: Two cards for 1 HP. Refills your hand cheaply.
+
+### 3. Creeping Dark
+- **Effect**: DEAL 1 DAMAGE to Opponent. SIGNATURE: Your next card this turn gains: "DEAL 2 DAMAGE to Opponent."
+- **Strategy**: A small hit that sets up a bigger one. Follow it with any card for 2 more damage.
+
+### 4. Life Siphon
+- **Effect**: If adjacent, DEAL 3 DAMAGE to Opponent. If adjacent, HEAL 2 HP to Self.
+- **Strategy**: Only works up close, but it hits and heals together.
+
+### 5. Veil of Night
+- **Effect**: GAIN 3 Armor. MOVE Self 1 space Away from Opponent.
+- **Strategy**: Shadow's main defence. Soaks a big hit, but the step back costs you ground.
+
+### 6. Soul Rend
+- **Effect**: LOSE 3 HP. DEAL 6 DAMAGE to Opponent.
+- **Strategy**: The hardest single hit in the game. Don't play it when you're low.
+
+### 7. Reaper's Mark
+- **Effect**: DEAL 1 DAMAGE to Opponent. If Opponent HP ≤ 8, DEAL 4 additional DAMAGE.
+- **Strategy**: Weak early, a finisher late. Save it for when they're on 8 HP or less.
+
+### 8. Shadow Step
+- **Effect**: MOVE Self 3 spaces Towards Opponent. If adjacent after movement, DEAL 2 DAMAGE to Opponent.
+- **Strategy**: Closes the gap and punishes them if you end up side by side.
+
+### 9. Hollow Hunger
+- **Effect**: DISCARD 1 card at random. DEAL 3 DAMAGE to Opponent.
+- **Strategy**: Solid damage for a random card. Play it when your hand is weak.
+
+### 10. Siphon Light
+- **Effect**: APPLY Dampened to Opponent for 1 turn. DEAL 1 DAMAGE to Opponent. (The next time Opponent deals damage, halve it.)
+- **Strategy**: Halves their next hit and chips them. Good before they attack.
+
+### 11. Night Terror
+- **Effect**: SHOVE 2. LOSE 1 HP.
+- **Strategy**: Pushes them toward their edge for 1 HP.
+
+### 12. Dark Offering
+- **Effect**: LOSE 2 HP. SIGNATURE: Your next card this turn gains: "DEAL 3 DAMAGE to Opponent."
+- **Strategy**: Pay 2 HP to make your next card hit for 3 more.
+
+### 13. Wither
+- **Effect**: DEAL 1 DAMAGE to Opponent. SIGNATURE: Your next card this turn gains: "HEAL 2 HP to Self."
+- **Strategy**: Chip damage now, and your next card heals you.
+
+### 14. Eclipse
+- **Effect**: DESTROY all Barriers. DEAL 2 DAMAGE to Opponent.
+- **Strategy**: Clears every barrier on the field. Strong against Earth and Storm Fence.
+
+### 15. Final Sacrifice
+- **Effect**: LOSE 3 HP. DEAL 4 DAMAGE to Opponent. If Opponent HP ≤ 10, DEAL 3 additional DAMAGE.
+- **Strategy**: Up to 7 damage when they're on 10 HP or less. Costs 3 HP, so it can end you too.
+
+---
+
+## Lightning Cards 
+*Theme: Fast, chained hits and extra plays. Rewards both range and close combat.*
+
+### 1. Static Jab
+- **Effect**: DEAL 1 DAMAGE to Opponent. SIGNATURE: Your next card this turn gains: "DEAL 1 DAMAGE to Opponent."
+- **Strategy**: Two small hits over one turn. Cheap and flexible.
+
+### 2. Chain Lightning
+- **Effect**: DEAL 1 DAMAGE to Opponent. DEAL 1 DAMAGE to Opponent. DEAL 1 DAMAGE to Opponent.
+- **Strategy**: Three separate hits, so Dampened only halves the first.
+
+### 3. Long Arc
+- **Effect**: If Opponent is 3 or more spaces away, DEAL 3 DAMAGE to Opponent. DRAW 1 card.
+- **Strategy**: Rewards keeping your distance. No damage up close, but you still draw.
+
+### 4. Thunderclap
+- **Effect**: DEAL 1 DAMAGE to Opponent. SHOVE 1. If adjacent, SHOVE 1.
+- **Strategy**: Light damage with extra push when you're side by side.
+
+### 5. Overcharge
+- **Effect**: SIGNATURE: Your next card this turn gains: "SHOVE 1."
+- **Strategy**: Adds a shove to your next card. Useful near their edge.
+
+### 6. Counterstrike
+- **Effect**: DEAL 1 DAMAGE to Opponent. If the Opponent played a card with a DAMAGE effect on their last turn, DEAL 3 additional DAMAGE.
+- **Strategy**: Hits for 4 if they attacked you last turn. Strong answer to aggressive decks.
+
+### 7. Lightning Rod
+- **Effect**: GAIN 2 Armor. When this Armor breaks, DEAL 2 DAMAGE to Opponent.
+- **Strategy**: Armor that strikes back for 2 when it breaks.
+
+### 8. Surge Step
+- **Effect**: MOVE Self 2 spaces Towards Opponent. SIGNATURE: Your next card this turn gains: "DEAL 1 DAMAGE to Opponent."
+- **Strategy**: Moves you in and adds 1 damage to your next card.
+
+### 9. Voltage Spike
+- **Effect**: DEAL 3 DAMAGE to Opponent. DISCARD 1 card at random.
+- **Strategy**: Big hit for a random discard.
+
+### 10. Paralyze
+- **Effect**: DEAL 1 DAMAGE to Opponent. APPLY Movement Lock to Opponent for 1 turn. (Opponent can't move or be moved.)
+- **Strategy**: Stops them moving or being moved for a turn. Breaks up movement combos.
+
+### 11. Storm Fence
+- **Effect**: PLACE a Barrier token. DEAL 1 DAMAGE to Opponent.
+- **Strategy**: A barrier and a small hit in one card.
+
+### 12. Rapid Fire
+- **Effect**: DRAW 1 card. EXTRA PLAY: You may play another card this turn.
+- **Strategy**: Draw a card and play another. Lightning's tempo engine.
+
+### 13. Ball Lightning
+- **Effect**: DEAL 2 DAMAGE to Opponent. If adjacent, DEAL 2 additional DAMAGE.
+- **Strategy**: 4 damage up close, 2 from range.
+
+### 14. Flash Retreat
+- **Effect**: MOVE Self 2 spaces Away from Opponent. DEAL 2 DAMAGE to Opponent.
+- **Strategy**: Hit and back off. Careful near your own edge.
+
+### 15. Thunderstorm
+- **Effect**: DEAL 2 DAMAGE to Opponent. SHOVE 1. SIGNATURE: Your next card this turn gains: "DEAL 2 DAMAGE to Opponent."
+- **Strategy**: Damage, a shove, and 2 more damage on your next card.
+
+---
+
 ## Quick Reference Tables
+
+These count every card whose text says DEAL, MOVE Self, SHOVE or DRAW, including signature cards that give the effect to your next card.
 
 ### Damage Dealers by Element
 | Element | Cards with DEAL effect | Max Single-Card Damage |
 |---------|----------------------|------------------------|
-| Fire | 11 cards | 5 (Volcanic Eruption) |
+| Fire | 10 cards | 5 (Volcanic Eruption) |
 | Water | 4 cards | 2-6 (Tidal Surge) |
 | Earth | 6 cards | 3-5 (Boulder Toss) |
 | Air | 5 cards | 3 (Forceful Gust) |
+| Shadow | 12 cards | 4-7 (Final Sacrifice) |
+| Lightning | 13 cards | 2-4 (Ball Lightning) |
 
 ### Movement Cards by Element
 | Element | Self Movement | Opponent Shove |
 |---------|--------------|----------------|
 | Fire | 5 cards | 3 cards |
-| Water | 0 cards | 7 cards |
+| Water | 0 cards | 5 cards |
 | Earth | 1 card | 5 cards |
-| Air | 8 cards | 8 cards |
+| Air | 8 cards | 6 cards |
+| Shadow | 2 cards | 1 card |
+| Lightning | 2 cards | 3 cards |
 
 ### Card Draw by Element
 | Element | Cards with DRAW | Max Cards Drawn |
 |---------|----------------|-----------------|
-| Fire | 3 cards | 2 (Immolate) |
-| Water | 6 cards | 2 (Deep Reserves) |
+| Fire | 4 cards | 2 (Immolate) |
+| Water | 5 cards | 2 (Deep Reserves) |
 | Earth | 1 card | 1 (Crumble) |
 | Air | 6 cards | 2 (Retreating Draft) |
+| Shadow | 1 card | 2 (Grave Whisper) |
+| Lightning | 2 cards | 1 (Long Arc, Rapid Fire) |

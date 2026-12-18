@@ -40,24 +40,34 @@ Or visualized as a single line:
 - Direction can be specified:
   - `FORWARD`: Moves towards position 0 (decreases position number)
   - `BACKWARD`: Moves towards position 11 (increases position number, max 11)
-  - `TOWARDS_OPPONENT`: Same as FORWARD (moving towards your edge)
-  - `AWAY_FROM_OPPONENT`: Same as BACKWARD (moving away from your edge)
+  - `TOWARDS_OPPONENT`: Same as BACKWARD. You move toward 11, where the two tracks meet, and stop there
+  - `AWAY_FROM_OPPONENT`: Same as FORWARD. You move toward your own edge at 0
+  - Cards that say "back" use BACKWARD, so they also move you toward 11
 
 ### Shove
 - **Shoves always push the opponent FORWARD on their track**
 - This means shoving decreases the opponent's position number
 - Shoving is always bad for the opponent as it pushes them towards their losing edge
 
+## Distance and Adjacency
+
+The two tracks meet end to end at their 11s, so distance runs across both of them.
+
+- Spaces between the players = (11 − player 1's position) + (11 − player 2's position)
+- **Adjacent** means no spaces between, so both players are on 11. That's how every match starts
+- "3 or more spaces away" counts steps from one player to the other. Side by side is 1 step, so one player on 11 and the other on 9 is 3 steps away
+- A barrier counts as "between" the players when its square lies anywhere from one player to the other, including their own squares
+
 ## Win Conditions
 1. **HP Depletion**: First player to reach 0 HP loses
 2. **Knocked Off Board**: 
    - Any player who reaches position 0 or below loses
-   - Both players lose if they reach position 0 on their respective tracks
+   - If both reach 0 on the same move, player 1's edge is checked first, so player 2 wins
 
 ## Example Game Flow
 ```
 Turn 1: P1 at 11, P2 at 11
-- P1 plays "Mighty Shove" (3 spaces)
+- P1 plays "Howling Gale" (SHOVE 3)
 - P2 is pushed forward to position 8 (11 - 3)
 
 Turn 2: P1 at 11, P2 at 8
@@ -65,7 +75,7 @@ Turn 2: P1 at 11, P2 at 8
 - P2 moves backward to position 10 (8 + 2)
 
 Turn 3: P1 at 11, P2 at 10
-- P1 plays another "Mighty Shove" (3 spaces)
+- P1 plays another "Howling Gale" (SHOVE 3)
 - P2 is pushed forward to position 7 (10 - 3)
 ```
 
